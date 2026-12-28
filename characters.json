@@ -4155,25 +4155,6 @@
     "file": "c_0279.png"
   },
   {
-    "id": 280,
-    "name": "茜",
-    "zhName": "茜",
-    "jpName": "アカネ",
-    "ver": "3.12.20",
-    "date": "2025/07/10",
-    "style": "NS",
-    "obtain": "夢見",
-    "elements": [
-      "火"
-    ],
-    "weapon": "刀",
-    "roles": [
-      "輸出"
-    ],
-    "hasSa": true,
-    "file": "c_0280.png"
-  },
-  {
     "id": 281,
     "name": "AS雷文",
     "zhName": "AS雷文",
@@ -4642,25 +4623,6 @@
     ],
     "hasSa": true,
     "file": "c_0311.png"
-  },
-  {
-    "id": 312,
-    "name": "羅貝拉",
-    "zhName": "羅貝拉",
-    "jpName": "ロベーラ",
-    "ver": "3.15.50",
-    "date": "2026/06/04",
-    "style": "NS",
-    "obtain": "夢見",
-    "elements": [
-      "水"
-    ],
-    "weapon": "弓",
-    "roles": [
-      "輸出"
-    ],
-    "hasSa": true,
-    "file": "c_0312.png"
   },
   {
     "id": 313,
