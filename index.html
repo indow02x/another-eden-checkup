@@ -69,9 +69,60 @@
   .stat-dot { display: inline-block; width: 10px; height: 10px; margin-right: 4px; vertical-align: -1px; }
   .stats-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 
-  .controls { display: flex; flex-direction: column; gap: 8px; padding: 12px 0; border-bottom: 1px solid var(--border-light); font-size: 13px; }
+  .sticky-toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: var(--bg-surface);
+    margin: 0 -24px;
+    padding: 0 24px;
+    border-bottom: 1px solid var(--border-light);
+  }
+  .sticky-toolbar.is-stuck {
+    border-bottom-color: var(--border-mid);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+  }
+  [hidden] { display: none !important; }
+  .sub-sep, .sub-part { display: inline; }
+  .controls { display: flex; flex-direction: column; gap: 8px; padding: 10px 0; font-size: 13px; }
+  .controls-secondary { padding: 8px 0 10px; border-bottom: 1px solid var(--border-light); font-size: 13px; }
   .ctrl-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
   .ctrl-label { font-weight: 700; color: var(--text-muted); min-width: 68px; }
+  .ctrl-collapsible { width: 100%; }
+  .collapse-head { display: none; align-items: center; gap: 6px; }
+  .collapse-toggle {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    background: #fafafa;
+    border: 1px solid #d4d4d8;
+    color: var(--text-main);
+    font-weight: 700;
+    text-align: left;
+  }
+  .collapse-toggle:hover { background: #f4f4f5; }
+  .ctrl-collapsible.is-open .collapse-toggle { background: #f4f4f5; border-color: #a1a1aa; }
+  .collapse-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .collapse-badge { font-size: 12px; font-weight: 700; color: var(--text-muted); margin-left: 2px; }
+  .collapse-badge.is-active { color: #2563a6; }
+  .collapse-summary { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+  .ctrl-collapsible.is-open .collapse-summary { display: none; }
+  .collapse-chevron { flex: 0 0 auto; display: inline-block; font-size: 12px; color: var(--text-muted); transition: transform 0.15s ease; }
+  .ctrl-collapsible.is-open .collapse-chevron { transform: rotate(90deg); }
+  .collapse-clear {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    font-size: 12px;
+    color: #b91c1c;
+    border-color: #fca5a5;
+    background: #ffffff;
+  }
+  .collapse-clear:hover { background: #fef2f2; }
+  .filter-search-row { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; }
   button, select, input[type="search"] {
     font: inherit;
     font-size: 13px;
@@ -82,7 +133,7 @@
     cursor: pointer;
     font-weight: 600;
   }
-  input[type="search"] { cursor: text; width: 190px; font-weight: 400; }
+  input[type="search"] { cursor: text; width: 250px; max-width: 100%; font-weight: 400; }
   button:hover { background: #f4f4f5; }
   button.active { background: var(--border-strong); color: #ffffff; border-color: var(--border-strong); }
   button.primary { background: #2563a6; color: #ffffff; border-color: #1d4e89; }
@@ -93,9 +144,34 @@
   button.tool-sa.active     { background: var(--st-sa); border-color: var(--st-sa); }
   button.tool-target.active { background: var(--st-target); border-color: var(--st-target); }
 
+  .tool-checks { display: contents; }
   .chk-label { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; user-select: none; color: var(--text-sub); font-weight: 600; margin-left: 4px; }
   .tip-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; padding: 8px 0 4px; font-size: 12px; color: var(--text-muted); }
-  .toast { color: #15803d; font-weight: 700; }
+  .tip-mobile { display: none; width: 100%; line-height: 1.45; }
+  .tip-details { margin-top: 3px; }
+  .tip-details summary { cursor: pointer; color: #2563a6; font-weight: 600; display: inline-block; padding: 2px 0; }
+  .tip-details-body { margin-top: 3px; padding: 6px 8px; background: #fafafa; border: 1px solid var(--border-light); color: var(--text-muted); line-height: 1.45; }
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 20px;
+    transform: translateX(-50%);
+    z-index: 120;
+    max-width: min(92vw, 560px);
+    padding: 9px 16px;
+    border: 1px solid #86efac;
+    background: #f0fdf4;
+    color: #15803d;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.14);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.18s ease;
+  }
+  .toast.show { opacity: 1; }
+  .toast.error { border-color: #fca5a5; background: #fef2f2; color: #b91c1c; }
 
   .grid-wrap { margin-top: 12px; }
   .grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 20px 12px; }
@@ -134,6 +210,13 @@
   body.tool-mode-sa .cell.no-sa .ver,
   body.tool-mode-sa .cell.no-sa .meta-line { color: #a1a1aa; }
 
+  body.tool-mode-target .cell.is-bonus { cursor: not-allowed; }
+  body.tool-mode-target .cell.is-bonus .thumb-frame img { filter: grayscale(100%); opacity: 0.25; }
+  body.tool-mode-target .cell.is-bonus .state-badge { opacity: 0.65; }
+  body.tool-mode-target .cell.is-bonus .name,
+  body.tool-mode-target .cell.is-bonus .ver,
+  body.tool-mode-target .cell.is-bonus .meta-line { color: #a1a1aa; }
+
   .ver-row { display: flex; align-items: flex-start; padding: 12px 0; border-bottom: 1px solid var(--border-light); }
   .ver-row:last-child { border-bottom: 0; }
   .ver-label { flex: 0 0 98px; padding-right: 12px; margin-right: 14px; border-right: 1px solid var(--border-light); align-self: stretch; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
@@ -141,6 +224,23 @@
   .ver-label span { font-size: 12px; color: var(--text-muted); margin-top: 3px; font-weight: 700; }
   .ver-cells { flex: 1; display: grid; grid-template-columns: repeat(auto-fill, minmax(136px, 161px)); gap: 16px 12px; }
   .empty-msg { padding: 40px 12px; text-align: center; color: var(--text-muted); font-size: 15px; font-weight: 700; }
+  .group-section { margin-top: 22px; }
+  .group-section:first-child { margin-top: 0; }
+  .group-heading {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 0 8px;
+    margin-bottom: 14px;
+    border-bottom: 2px solid var(--border-strong);
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-main);
+  }
+  .group-heading.owned { border-bottom-color: var(--st-owned); }
+  .group-heading.target { border-bottom-color: var(--st-target); }
+  .group-swatch { width: 12px; height: 12px; display: inline-block; flex: none; }
+  .group-count { font-size: 13px; color: var(--text-muted); font-weight: 700; margin-left: 2px; }
 
   .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.45); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100; }
   .modal-backdrop.open { display: flex; }
@@ -158,14 +258,51 @@
 
   @media (max-width: 900px) { .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } .name { font-size: 16px; } }
   @media (max-width: 600px) {
-    .page { padding: 14px 12px 20px; }
+    body { padding: 6px 6px 28px; }
+    .page { padding: 12px 10px 18px; }
+    .header { gap: 8px; padding-bottom: 10px; }
     .title { font-size: 22px; }
+    .subtitle { margin-top: 4px; line-height: 1.45; }
+    .sub-sep { display: none; }
+    .sub-part { display: block; }
+    .legend { padding-top: 2px; gap: 10px; font-size: 13px; }
+    .stats-bar { gap: 8px; padding: 8px 0; }
+    .stats-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; gap: 6px; }
+    #btnOpenExport { grid-column: 1 / -1; }
+    button, select, input[type="search"], .modal-field input[type="text"], .modal-field select { min-height: 36px; padding: 6px 10px; }
+    select, input[type="search"], .modal-field input[type="text"], .modal-field select { font-size: 16px; }
+    .controls { padding: 8px 0; gap: 8px; }
+    .controls-secondary { padding: 8px 0; }
+    .ctrl-row-tool { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    .ctrl-row-tool .ctrl-label { grid-column: 1 / -1; width: auto; min-width: 0; margin-bottom: 2px; }
+    .ctrl-row-tool button { width: 100%; min-width: 0; padding: 6px 6px; }
+    .tool-checks { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
+    .ctrl-row-tool .chk-label { margin-left: 0; min-height: 32px; padding-right: 6px; }
+    .collapse-head { display: flex; }
+    .collapse-toggle, .collapse-clear { min-height: 38px; }
+    .collapse-body { display: none; }
+    .collapse-body > .ctrl-label { display: none; }
+    .ctrl-collapsible.is-open .filter-body { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding-top: 6px; }
+    .filter-body select { width: 100%; min-width: 0; }
+    .filter-search-row { grid-column: 1 / -1; display: flex; align-items: stretch; width: 100%; }
+    .filter-search-row input[type="search"] { flex: 1 1 auto; width: auto; min-width: 0; }
+    #btnClearFilter { flex: 0 0 auto; white-space: nowrap; }
+    .ctrl-collapsible.is-open .view-body { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding-top: 6px; }
+    .view-body button { width: 100%; min-width: 0; }
+    #btnOrder, #btnQuickDream { grid-column: 1 / -1; }
+    .tip-bar { padding: 6px 0 2px; }
+    .tip-desktop { display: none; }
+    .tip-mobile { display: block; }
+    .grid-wrap { margin-top: 8px; }
     .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 8px; }
     .name { font-size: 14px; }
     .ver { font-size: 12px; }
     .ver-row { flex-direction: column; gap: 8px; }
     .ver-label { flex: none; width: 100%; flex-direction: row; justify-content: flex-start; gap: 10px; border-right: 0; border-bottom: 1px solid var(--border-light); padding: 0 0 6px; margin: 0; }
     .ver-cells { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .sticky-toolbar { position: static; margin: 0; padding: 0; box-shadow: none; }
+    .sticky-toolbar.is-stuck { border-bottom-color: var(--border-light); box-shadow: none; }
+    .toast { bottom: 14px; font-size: 12px; padding: 8px 12px; }
   }
 </style>
 </head>
@@ -179,6 +316,7 @@
     <div class="legend" id="styleLegend"></div>
   </header>
 
+  <div class="sticky-toolbar" id="stickyToolbar">
   <section class="stats-bar">
     <div class="stats-nums" id="statsNums"></div>
     <div class="stats-actions">
@@ -192,7 +330,7 @@
   </section>
 
   <section class="controls">
-    <div class="ctrl-row">
+    <div class="ctrl-row ctrl-row-tool">
       <span class="ctrl-label">點選模式</span>
       <button data-tool="cycle" class="active">循環切換</button>
       <button data-tool="1" class="tool-owned">設為已持有</button>
@@ -200,16 +338,26 @@
       <button data-tool="3" class="tool-target">設為目標</button>
       <button data-tool="0">設為未持有</button>
       <button data-tool="note">編輯備註</button>
-      <label class="chk-label"><input type="checkbox" id="chkDimUnowned" checked> 壓暗未持有</label>
-      <label class="chk-label"><input type="checkbox" id="chkShowMeta"> <span id="lblShowMeta">顯示屬性/武器/入手</span></label>
+      <div class="tool-checks">
+        <label class="chk-label"><input type="checkbox" id="chkDimUnowned" checked> 壓暗未持有</label>
+        <label class="chk-label"><input type="checkbox" id="chkShowMeta"> <span id="lblShowMeta">顯示屬性/武器/入手</span></label>
+      </div>
     </div>
 
-    <div class="ctrl-row">
-      <span class="ctrl-label">篩選條件</span>
-      <select id="filterState" aria-label="狀態篩選">
+    <div class="ctrl-collapsible" id="filterCollapsible">
+      <div class="collapse-head">
+        <button type="button" class="collapse-toggle" id="btnToggleFilter" aria-expanded="false" aria-controls="filterPanel">
+          <span class="collapse-title">篩選條件<span class="collapse-badge" id="filterSummary"></span></span>
+          <span class="collapse-chevron" aria-hidden="true">▸</span>
+        </button>
+        <button type="button" class="collapse-clear" id="btnFilterQuickClear" hidden>清除</button>
+      </div>
+      <div class="ctrl-row collapse-body filter-body" id="filterPanel">
+        <span class="ctrl-label">篩選條件</span>
+        <select id="filterState" aria-label="狀態篩選">
         <option value="all">全部狀態</option>
         <option value="owned_or_target">持有＋目標</option>
-        <option value="owned_any">已持有（含 SA）</option>
+        <option value="owned_any">僅已持有（含 SA）</option>
         <option value="1">僅已持有（未 SA）</option>
         <option value="2">僅 SA（星導覺醒）</option>
         <option value="3">僅自選目標</option>
@@ -256,25 +404,45 @@
       <select id="filterVer" aria-label="版本篩選">
         <option value="all">全部版本</option>
       </select>
-      <input type="search" id="searchInput" placeholder="搜尋中/日名、版本、備註…">
-      <button id="btnClearFilter">清除篩選</button>
+      <div class="filter-search-row">
+        <input type="search" id="searchInput" placeholder="搜尋中/日名、定位、版本、備註…">
+        <button id="btnClearFilter">清除篩選</button>
+      </div>
+      </div>
     </div>
 
-    <div class="ctrl-row">
-      <span class="ctrl-label">檢視與批次</span>
-      <button id="btnViewGrid" class="active">格狀檢視</button>
-      <button id="btnViewVer">依版本分列</button>
-      <button id="btnOrder">順序：舊 → 新</button>
-      <button id="btnQuickDream">快捷：僅看夢見</button>
-      <button id="btnQuickBox">快捷：持有＋目標</button>
-      <button id="btnMarkFilteredOwned">篩選結果全設已持有</button>
-      <button id="btnReset" class="danger">全部重置</button>
+  </section>
+  </div>
+
+  <section class="controls-secondary">
+    <div class="ctrl-collapsible" id="viewCollapsible">
+      <div class="collapse-head">
+        <button type="button" class="collapse-toggle" id="btnToggleView" aria-expanded="false" aria-controls="viewPanel">
+          <span class="collapse-title">檢視與批次<span class="collapse-summary" id="viewSummary"></span></span>
+          <span class="collapse-chevron" aria-hidden="true">▸</span>
+        </button>
+      </div>
+      <div class="ctrl-row collapse-body view-body" id="viewPanel">
+        <span class="ctrl-label">檢視與批次</span>
+        <button id="btnViewGrid" class="active">格狀檢視</button>
+        <button id="btnViewVer">依版本分列</button>
+        <button id="btnOrder">順序：舊 → 新</button>
+        <button id="btnQuickDream">快捷：僅看夢見</button>
+        <button id="btnMarkFilteredOwned">篩選結果全設已持有</button>
+        <button id="btnReset" class="danger">全部重置</button>
+      </div>
     </div>
   </section>
 
   <div class="tip-bar">
-    <span>操作提示：左鍵依「點選模式」切換狀態（未開放 SA 角色無法設為 SA，循環時會自動跳過）；右鍵點擊角色卡可寫備註（如 冥80 / 差1異節）。存檔以固定角色 ID 綁定，日後更新中文名或新增角色皆不會遺失紀錄。</span>
-    <span class="toast" id="toast"></span>
+    <span class="tip-desktop">操作提示：左鍵依「點選模式」切換狀態（未開放 SA 角色無法設為 SA，循環時會自動跳過；特典角取得即 SA、不可設為目標）；右鍵點擊角色卡可寫備註（如 冥80 / 差1異節）。存檔以固定角色 ID 綁定，日後更新中文名或新增角色皆不會遺失紀錄。</span>
+    <div class="tip-mobile">
+      <div class="tip-mobile-text">點角色切換狀態；寫備註請切至「編輯備註」模式（ID 綁定更新不掉檔）。</div>
+      <details class="tip-details">
+        <summary>詳細規則</summary>
+        <div class="tip-details-body">未開放 SA 角色無法設為 SA，循環時會自動跳過；特典角取得即 SA、不可設為目標。存檔以固定角色 ID 綁定，日後更新中文名或新增角色皆不會遺失紀錄。</div>
+      </details>
+    </div>
   </div>
 
   <main class="grid-wrap" id="gridRoot"></main>
@@ -328,7 +496,18 @@
       <label for="expScope">輸出範圍</label>
       <select id="expScope">
         <option value="filtered">目前篩選結果</option>
+        <option value="owned_or_target">全部持有＋目標</option>
+        <option value="owned_any">全部已持有（含 SA）</option>
+        <option value="target">全部自選目標</option>
         <option value="all">全部角色</option>
+      </select>
+    </div>
+    <div class="modal-field" id="expSplitRow" hidden>
+      <label for="expOwnedTargetMode">持有與目標排版</label>
+      <select id="expOwnedTargetMode">
+        <option value="separate_files">分開成不同 PNG（已持有／目標各自輸出・推薦）</option>
+        <option value="same_image">同一張圖上下分段（已持有在上、目標在下）</option>
+        <option value="mixed">混合排列（不區分）</option>
       </select>
     </div>
     <div class="modal-field">
@@ -352,10 +531,14 @@
   </div>
 </div>
 
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
 <script>
 const SITE_TITLE = "時空貓夢見角健檢表";
-const ITEMS = [{"id": 1, "name": "洛基德", "zhName": "洛基德", "jpName": "ロキド", "ver": "1.0.0", "date": "2017/04/12", "style": "NS", "obtain": "夢見", "elements": ["地"], "weapon": "拳", "roles": ["輸出", "輔助"], "hasSa": true, "src": "images/c_0001.png"}, {"id": 2, "name": "瑪莉艾爾", "zhName": "瑪莉艾爾", "jpName": "マリエル", "ver": "1.0.0", "date": "2017/04/12", "style": "NS", "obtain": "夢見", "elements": ["無"], "weapon": "杖", "roles": ["輔助", "補師"], "hasSa": true, "src": "images/c_0002.png"}, {"id": 3, "name": "麥提", "zhName": "麥提", "jpName": "マイティ", "ver": "1.0.0", "date": "2017/04/12", "style": "NS", "obtain": "夢見", "elements": ["水"], "weapon": "杖", "roles": ["輸出", "輔助"], "hasSa": true, "src": "images/c_0003.png"}, {"id": 4, "name": "杜娃", "zhName": "杜娃", "jpName": "トゥーヴァ", "ver": "1.0.0", "date": "2017/04/12", "style": "NS", "obtain": "夢見", "elements": ["地"], "weapon": "杖", "roles": ["輸出"], "hasSa": true, "src": "images/c_0004.png"}, {"id": 5, "name": "蘇賽特", "zhName": "蘇賽特", "jpName": "シュゼット", "ver": "1.0.0", "date": "2017/04/12", "style": "NS", "obtain": "夢見", "elements": ["風"], "weapon": "槍", "roles": ["輸出"], "hasSa": true, "src": "images/c_0005.png"}, {"id": 6, "name": "安娜貝爾", "zhName": "安娜貝爾", "jpName": "アナベル", "ver": "1.1.0", "date": "2017/05/10", "style": "NS", "obtain": "夢見", "elements": ["水"], "weapon": "劍", "roles": ["坦克"], "hasSa": true, "src": "images/c_0006.png"}, {"id": 8, "name": "拉克萊兒", "zhName": "拉克萊兒", "jpName": "ラクレア", "ver": "1.1.5", "date": "2017/05/24", "style": "NS", "obtain": "夢見", "elements": ["水"], "weapon": "弓", "roles": ["輸出"], "hasSa": true, "src": "images/c_0008.png"}, {"id": 9, "name": "伊絲卡", "zhName": "伊絲卡", "jpName": "イスカ", "ver": "1.2.0", "date": "2017/06/15", "style": "NS", "obtain": "夢見", "elements": ["風"], "weapon": "刀", "roles": ["輸出", "輔助"], "hasSa": true, "src": "images/c_0009.png"}, {"id": 10, "name": "由奈", "zhName": "由奈", "jpName": "ユナ", "ver": "1.2.5", "date": "2017/07/04", "style": "NS", "obtain": "夢見", "elements": ["無"], "weapon": "杖", "roles": ["輔助", "補師"], "hasSa": true, "src": "images/c_0010.png"}, {"id": 12, "name": "娜基", "zhName": "娜基", "jpName": "ナギ", "ver": "1.3.0", "date": "2017/07/20", "style": "NS", "obtain": "夢見", "elements": ["地"], "weapon": "斧", "roles": ["輸出"], "hasSa": false, "src": "images/c_0012.png"}, {"id": 13, "name": "尤因", "zhName": "尤因", "jpName": "ユーイン", "ver": "1.3.5", "date": "2017/08/08", "style": "NS", "obtain": "夢見", "elements": ["火"], "weapon": "槌", "roles": ["輸出"], "hasSa": true, "src": "images/c_0013.png"}, {"id": 15, "name": "玫莉娜", "zhName": "玫莉娜", "jpName": "メリナ", "ver": "1.4.0", "date": "2017/09/14", "style": "NS", "obtain": "夢見", "elements": ["水"], "weapon": "槌", "roles": ["輸出", "輔助"], "hasSa": true, "src": "images/c_0015.png"}, {"id": 17, "name": "謝提", "zhName": "謝提", "jpName": "セティー", "ver": "1.4.5", "date": "2017/10/05", "style": "NS", "obtain": "夢見", "elements": ["火"], "weapon": "槍", "roles": ["輸出"], "hasSa": true, "src": "images/c_0017.png"}, {"id": 18, "name": "謝奈", "zhName": "謝奈", "jpName": "シェイネ", "ver": "1.4.8", "date": "2017/10/20", "style": "NS", "obtain": "夢見", "elements": ["水"], "weapon": "劍", "roles": ["輸出"], "hasSa": true, "src": "images/c_0018.png"}, {"id": 19, "name": "繆露絲", "zhName": "繆露絲", "jpName": "ミュルス", "ver": "1.4.9", "date": "2017/11/15", "style": "NS", "obtain": "夢見", "elements": ["地"], "weapon": "杖", "roles": ["輔助", "補師"], "hasSa": true, "src": "images/c_0019.png"}, {"id": 20, "name": "AS蘇賽特", "zhName": "AS蘇賽特", "jpName": "シュゼット(AS)", "ver": "1.5.0", "date": "2017/11/24", "style": "AS", "obtain": "夢見", "elements": ["風"], "weapon": "槍", "roles": ["輸出"], "hasSa": false, "src": "images/c_0020.png"}, {"id": 22, "name": "貝特朗", "zhName": "貝特朗", "jpName": "ベルトラン", "ver": "1.5.4", "date": "2017/12/12", "style": "NS", "obtain": "夢見", "elements": ["地"], "weapon": "槍", "roles": ["坦克"], "hasSa": true, "src": "images/c_0022.png"}, {"id": 23, "name": "菲露米娜", "zhName": "菲露米娜", "jpName": "フェルミナ", "ver": "1.5.5", "date": "2017/12/22", "style": "NS", "obtain": "夢見", "elements": ["風"], "weapon": "拳", "roles": ["輸出"], "hasSa": true, "src": "images/c_0023.png"}, {"id": 25, "name": "AS麥提", "zhName": "AS麥提", "jpName": "マイティ(AS)", "ver": "1.5.6", "date": "2017/12/31", "style": "AS", "obtain": "夢見", "elements": ["水"], "weapon": "杖", "roles": ["輸出"], "hasSa": false, "src": "images/c_0025.png"}, {"id": 26, "name": "克勞特", "zhName": "克勞特", "jpName": "クロード", "ver": "1.6.0", "date": "2018/01/29", "style": "NS", "obtain": "夢見", "elements": ["風"], "weapon": "弓", "roles": ["輸出", "輔助"], "hasSa": true, "src": "images/c_0026.png"}, {"id": 27, "name": "月華", "zhName": "月華", "jpName": "ツキハ", "ver": "1.6.5", "date": "2018/02/20", "style": "NS", "obtain": "夢見", "elements": ["火"], "weapon": "刀", "roles": ["輸出"], "hasSa": true, "src": "images/c_0027.png"}, {"id": 29, "name": "AS伊絲卡", "zhName": "AS伊絲卡", "jpName": "イスカ(AS)", "ver": "1.6.7", "date": "2018/03/15", "style": "AS", "obtain": "夢見", "elements": ["風"], "weapon": "刀", "roles": ["輸出"], "hasSa": false, "src": "images/c_0029.png"}, {"id": 30, "name": "夏濃", "zhName": "夏濃", "jpName": "シャノン", "ver": "1.6.8", "date": "2018/03/30", "style": "NS", "obtain": "夢見", "elements": ["風"], "weapon": "劍", "roles": ["輸出"], "hasSa": false, "src": "images/c_0030.png"}, {"id": 32, "name": "雷莉", "zhName": "雷莉", "jpName": "レンリ", "ver": "1.6.8追加", "date": "2018/04/06", "style": "NS", "obtain": "夢見", "elements": ["火", "無"], "weapon": "斧", "roles": ["輸出", "輔助"], "hasSa": true, "src": "images/c_0032.png"}, {"id": 33, "name": "AS杜娃", "zhName": "AS杜娃", "jpName": "トゥーヴァ(AS)", "ver": "1.6.9", "date": "2018/04/12", "style": "AS", "obtain": "夢見", "elements": ["地"], "weapon": "杖", "roles": ["輸出", "輔助"], "hasSa": false, "src": "images/c_0033.png"}, {"id": 34, "name": "艾露嘉", "zhName": "艾露嘉", "jpName": "エルガ", "ver": "1.7.0", "date": "2018/04/27", "style": "NS", "obtain": "夢見", "elements": ["地", "無"], "weapon": "刀", "roles": ["輸出"], "hasSa": false, "src": "images/c_0034.png"}, {"id": 36, "name": "維娜", "zhName": "維娜", "jpName": "ヴェイナ", "ver": "1.7.2", "date": "2018/05/31", "style": "NS", "obtain": "夢見", "elements": ["風"], "weapon": "杖", "roles": ["輸出"], "hasSa": false, "src": "images/c_0036.png"}, {"id": 38, "name": "AS紫央", "zhName": "AS紫央", "jpName": "シオン(AS)", "ver": "1.7.5", "date": "2018/06/28", "style": "AS", "obtain": "夢見", "elements": ["火", "無"], "weapon": "刀", "roles": ["輸出", "坦克"], "hasSa": false, "src": "images/c_0038.png"}, {"id": 39, "name": "杜伊", "zhName": "杜伊", "jpName": "デューイ", "ver": "1.7.8", "date": "2018/07/24", "style": "NS", "obtain": "夢見", "elements": ["水"], "weapon": "拳", "roles": ["輔助"], "hasSa": true, "src": "images/c_0039.png"}, {"id": 40, "name": "拉蒂卡", "zhName": "拉蒂卡", "jpName": "ラディカ", "ver": "1.8.0", "date": "2018/08/14", "style": "NS", "obtain": "夢見", "elements": ["火"], "weapon": "杖", "roles": ["輸出", "輔助"], "hasSa": true, "src": "images/c_0040.png"}, {"id": 41, "name": "伊露露", "zhName": "伊露露", "jpName": "イルルゥ", "ver": "1.8.0追加", "date": "2018/08/21", "style": "NS", "obtain": "夢見", "elements": ["風"], "weapon": "斧", "roles": ["輸出"], "hasSa": true, "src": "images/c_0041.png"}, {"id": 42, "name": "AS拉克萊兒", "zhName": "AS拉克萊兒", "jpName": "ラクレア(AS)", "ver": "1.8.5", "date": "2018/09/13", "style": "AS", "obtain": "夢見", "elements": ["水"], "weapon": "弓", "roles": ["輸出"], "hasSa": false, "src": "images/c_0042.png"}, {"id": 43, "name": "皓月", "zhName": "皓月", "jpName": "ホオズキ", "ver": "1.8.6", "date": "2018/10/25", "style": "NS", "obtain": "夢見", "elements": ["火"], "weapon": "弓", "roles": ["輸出"], "hasSa": true, "src": "images/c_0043.png"}, {"id": 44, "name": "維婭卡", "zhName": "維婭卡", "jpName": "ヴィアッカ", "ver": "1.9.0", "date": "2018/11/29", "style": "NS", "obtain": "夢見", "elements": ["風"], "weapon": "槌", "roles": ["輸出"], "hasSa": false, "src": "images/c_0044.png"}, {"id": 46, "name": "AS玫莉娜", "zhName": "AS玫莉娜", "jpName": "メリナ(AS)", "ver": "1.9.1", "date": "2018/12/13", "style": "AS", "obtain": "夢見", "elements": ["水"], "weapon": "槌", "roles": ["輸出", "補師"], "hasSa": false, "src": "images/c_0046.png"}, {"id": 47, "name": "燕", "zhName": "燕", "jpName": "ツバメ", "ver": "2.0.0", "date": "2018/12/25", "style": "NS", "obtain": "夢見", "elements": ["地"], "weapon": "拳", "roles": ["輸出", "坦克"], "hasSa": true, "src": "images/c_0047.png"}, {"id": 48, "name": "時雨", "zhName": "時雨", "jpName": "シグレ", "ver": "2.0.0追加", "date": "2018/12/31", "style": "NS", "obtain": "夢見", "elements": ["水"], "weapon": "刀", "roles": ["輸出"], "hasSa": false, "src": "images/c_0048.png"}, {"id": 49, "name": "AS茜", "zhName": "AS茜", "jpName": "アカネ(AS)", "ver": "2.0.10", "date": "2019/01/17", "style": "AS", "obtain": "夢見", "elements": ["火"], "weapon": "刀", "roles": ["輸出"], "hasSa": false, "src": "images/c_0049.png"}, {"id": 50, "name": "蘿潔塔", "zhName": "蘿潔塔", "jpName": "ロゼッタ", "ver": "2.0.20", "date": "2019/01/30", "style": "NS", "obtain": "夢見", "elements": ["火"], "weapon": "杖", "roles": ["輔助", "補師"], "hasSa": true, "src": "images/c_0050.png"}, {"id": 51, "name": "AS娜基", "zhName": "AS娜基", "jpName": "ナギ(AS)", "ver": "2.0.30", "date": "2019/02/14", "style": "AS", "obtain": "夢見", "elements": ["地"], "weapon": "斧", "roles": ["輸出"], "hasSa": false, "src": "images/c_0051.png"}, {"id": 53, "name": "菲羅", "zhName": "菲羅", "jpName": "フィロ", "ver": "2.0.50", "date": "2019/02/27", "style": "NS", "obtain": "夢見", "elements": ["水"], "weapon": "斧", "roles": ["輸出", "輔助"], "hasSa": false, "src": "images/c_0053.png"}, {"id": 54, "name": "拉布莉", "zhName": "拉布莉", "jpName": "ラブリ", "ver": "2.0.60", "date": "2019/03/14", "style": "NS", "obtain": "夢見", "elements": ["火"], "weapon": "拳", "roles": ["輸出", "坦克"], "hasSa": true, "src": "images/c_0054.png"}, {"id": 55, "name": "AS洛基德", "zhName": "AS洛基德", "jpName": "ロキド(AS)", "ver": "2.0.70", "date": "2019/03/28", "style": "AS", "obtain": "夢見", "elements": ["地"], "weapon": "拳", "roles": ["輸出"], "hasSa": false, "src": "images/c_0055.png"}, {"id": 57, "name": "AS瑪莉艾爾", "zhName": "AS瑪莉艾爾", "jpName": "マリエル(AS)", "ver": "2.1.0", "date": "2019/04/12", "style": "AS", "obtain": "夢見", "elements": ["無"], "weapon": "杖", "roles": ["補師"], "hasSa": false, "src": "images/c_0057.png"}, {"id": 58, "name": "希斯梅娜", "zhName": "希斯梅娜", "jpName": "ヒスメナ", "ver": "2.1.0", "date": "2019/04/12", "style": "NS", "obtain": "夢見", "elements": ["水"], "weapon": "槍", "roles": ["輸出"], "hasSa": true, "src": "images/c_0058.png"}, {"id": 59, "name": "AS路伊娜", "zhName": "AS路伊娜", "jpName": "ルイナ(AS)", "ver": "2.1.10", "date": "2019/04/30", "style": "AS", "obtain": "夢見", "elements": ["風"], "weapon": "劍", "roles": ["輸出"], "hasSa": false, "src": "images/c_0059.png"}, {"id": 60, "name": "杜拿利斯", "zhName": "杜拿利斯", "jpName": "デュナリス", "ver": "2.1.20", "date": "2019/05/17", "style": "NS", "obtain": "夢見", "elements": ["風"], "weapon": "杖", "roles": ["輔助", "補師"], "hasSa": false, "src": "images/c_0060.png"}, {"id": 61, "name": "AS謝奈", "zhName": "AS謝奈", "jpName": "シェイネ(AS)", "ver": "2.1.30", "date": "2019/05/30", "style": "AS", "obtain": "夢見", "elements": ["水"], "weapon": "劍", "roles": ["輸出"], "hasSa": false, "src": "images/c_0061.png"}, {"id": 62, "name": "AS由奈", "zhName": "AS由奈", "jpName": "ユナ(AS)", "ver": "2.1.40", "date": "2019/06/13", "style": "AS", "obtain": "夢見", "elements": ["水"], "weapon": "杖", "roles": ["輔助"], "hasSa": false, "src": "images/c_0062.png"}, {"id": 64, "name": "AS克勞特", "zhName": "AS克勞特", "jpName": "クロード(AS)", "ver": "2.1.50", "date": "2019/07/01", "style": "AS", "obtain": "夢見", "elements": ["風"], "weapon": "弓", "roles": ["輸出"], "hasSa": false, "src": "images/c_0064.png"}, {"id": 65, "name": "桔梗", "zhName": "桔梗", "jpName": "キキョウ", "ver": "2.1.60", "date": "2019/07/22", "style": "NS", "obtain": "夢見", "elements": ["風"], "weapon": "斧", "roles": ["輸出"], "hasSa": false, "src": "images/c_0065.png"}, {"id": 67, "name": "AS尼姬", "zhName": "AS尼姬", "jpName": "ニケ(AS)", "ver": "2.2.0", "date": "2019/08/08", "style": "AS", "obtain": "夢見", "elements": ["水"], "weapon": "刀", "roles": ["輸出"], "hasSa": false, "src": "images/c_0067.png"}, {"id": 69, "name": "普蕾米婭", "zhName": "普蕾米婭", "jpName": "プレメア", "ver": "2.2.10", "date": "2019/08/21", "style": "NS", "obtain": "夢見", "elements": ["地"], "weapon": "弓", "roles": ["輸出"], "hasSa": false, "src": "images/c_0069.png"}, {"id": 70, "name": "AS謝提", "zhName": "AS謝提", "jpName": "セティー(AS)", "ver": "2.2.14", "date": "2019/09/06", "style": "AS", "obtain": "夢見", "elements": ["火"], "weapon": "槍", "roles": ["輸出", "輔助"], "hasSa": false, "src": "images/c_0070.png"}, {"id": 71, "name": "霧華", "zhName": "霧華", "jpName": "ミュンファ", "ver": "2.2.16", "date": "2019/09/18", "style": "NS", "obtain": "夢見", "elements": ["地"], "weapon": "槌", "roles": ["輔助"], "hasSa": false, "src": "images/c_0071.png"}, {"id": 72, "name": "AS菲露米娜", "zhName": "AS菲露米娜", "jpName": "フェルミナ(AS)", "ver": "2.2.18", "date": "2019/10/01", "style": "AS", "obtain": "夢見", "elements": ["風"], "weapon": "拳", "roles": ["輸出"], "hasSa": false, "src": "images/c_0072.png"}, {"id": 73, "name": "AS艾露嘉", "zhName": "AS艾露嘉", "jpName": "エルガ(AS)", "ver": "2.2.22", "date": "2019/10/31", "style": "AS", "obtain": "夢見", "elements": ["地"], "weapon": "刀", "roles": ["輸出", "輔助"], "hasSa": false, "src": "images/c_0073.png"}, {"id": 74, "name": "碧薇特", "zhName": "碧薇特", "jpName": "ビヴェット", "ver": "2.2.22", "date": "2019/11/08", "style": "NS", "obtain": "夢見", "elements": ["火"], "weapon": "杖", "roles": ["輸出"], "hasSa": false, "src": "images/c_0074.png"}, {"id": 75, "name": "提拉米蘇", "zhName": "提拉米蘇", "jpName": "ティラミス", "ver": "2.2.30", "date": "2019/11/15", "style": "NS", "obtain": "夢見", "elements": ["地"], "weapon": "槍", "roles": ["輸出", "輔助"], "hasSa": true, "src": "images/c_0075.png"}, {"id": 76, "name": "AS雷莉", "zhName": "AS雷莉", "jpName": "レンリ(AS)", "ver": "2.2.40", "date": "2019/11/29", "style": "AS", "obtain": "夢見", "elements": ["火"], "weapon": "斧", "roles": ["輸出"], "hasSa": false, "src": "images/c_0076.png"}, {"id": 78, "name": "AS繆露絲", "zhName": "AS繆露絲", "jpName": "ミュルス(AS)", "ver": "2.2.50", "date": "2019/12/12", "style": "AS", "obtain": "夢見", "elements": ["地"], "weapon": "杖", "roles": ["輸出"], "hasSa": false, "src": "images/c_0078.png"}, {"id": 80, "name": "拉迪亞斯", "zhName": "拉迪亞斯", "jpName": "ラディアス", "ver": "2.3.0", "date": "2019/12/26", "style": "NS", "obtain": "夢見", "elements": ["火"], "weapon": "劍", "roles": ["輸出", "坦克"], "hasSa": false, "src": "images/c_0080.png"}, {"id": 83, "name": "AS安娜貝爾", "zhName": "AS安娜貝爾", "jpName": "アナベル(AS)", "ver": "2.3.0追加", "date": "2019/12/31", "style": "AS", "obtain": "夢見", "elements": ["水"], "weapon": "劍", "roles": ["輸出"], "hasSa": false, "src": "images/c_0083.png"}, {"id": 84, "name": "塞維羅", "zhName": "塞維羅", "jpName": "ゼヴィーロ", "ver": "2.3.10", "date": "2020/01/16", "style": "NS", "obtain": "夢見", "elements": ["水"], "weapon": "斧", "roles": ["輸出", "輔助"], "hasSa": true, "src": "images/c_0084.png"}, {"id": 85, "name": "AS維娜", "zhName": "AS維娜", "jpName": "ヴェイナ(AS)", "ver": "2.3.20", "date": "2020/01/30", "style": "AS", "obtain": "夢見", "elements": ["風"], "weapon": "杖", "roles": ["輔助", "補師"], "hasSa": false, "src": "images/c_0085.png"}, {"id": 86, "name": "申西雅", "zhName": "申西雅", "jpName": "シンシア", "ver": "2.3.30", "date": "2020/02/13", "style": "NS", "obtain": "夢見", "elements": ["風"], "weapon": "劍", "roles": ["輸出"], "hasSa": false, "src": "images/c_0086.png"}, {"id": 87, "name": "AS夏濃", "zhName": "AS夏濃", "jpName": "シャノン(AS)", "ver": "2.3.40", "date": "2020/02/27", "style": "AS", "obtain": "夢見", "elements": ["風"], "weapon": "劍", "roles": ["輸出"], "hasSa": false, "src": "images/c_0087.png"}, {"id": 88, "name": "哈迪", "zhName": "哈迪", "jpName": "ハーディー", "ver": "2.4.0", "date": "2020/03/12", "style": "NS", "obtain": "夢見", "elements": ["火"], "weapon": "拳", "roles": ["輸出"], "hasSa": false, "src": "images/c_0088.png"}, {"id": 90, "name": "AS西雅爾", "zhName": "AS西雅爾", "jpName": "シエル(AS)", "ver": "2.4.10", "date": "2020/03/30", "style": "AS", "obtain": "夢見", "elements": ["地"], "weapon": "弓", "roles": ["輸出", "輔助"], "hasSa": false, "src": "images/c_0090.png"}, {"id": 91, "name": "AS芙朗", "zhName": "AS芙朗", "jpName": "フォラン(AS)", "ver": "2.5.0", "date": "2020/04/12", "style": "AS", "obtain": "夢見", "elements": ["水"], "weapon": "槍", "roles": ["輸出"], "hasSa": false, "src": "images/c_0091.png"}, {"id": 92, "name": "琪路莉露", "zhName": "琪路莉露", "jpName": "チルリル", "ver": "2.5.0", "date": "2020/04/12", "style": "NS", "obtain": "夢見", "elements": ["火", "陰"], "weapon": "劍", "roles": ["輸出"], "hasSa": true, "src": "images/c_0092.png"}, {"id": 94, "name": "維克多", "zhName": "維克多", "jpName": "ヴィクト", "ver": "2.5.10", "date": "2020/04/29", "style": "NS", "obtain": "夢見", "elements": ["風", "雷"], "weapon": "刀", "roles": ["輸出"], "hasSa": true, "src": "images/c_0094.png"}, {"id": 95, "name": "米絲特蕾婭", "zhName": "米絲特蕾婭", "jpName": "ミストレア", "ver": "2.5.20", "date": "2020/05/14", "style": "NS", "obtain": "夢見", "elements": ["風", "晶"], "weapon": "弓", "roles": ["輸出"], "hasSa": true, "src": "images/c_0095.png"}, {"id": 96, "name": "AS月華", "zhName": "AS月華", "jpName": "ツキハ(AS)", "ver": "2.5.30", "date": "2020/05/29", "style": "AS", "obtain": "夢見", "elements": ["火"], "weapon": "刀", "roles": ["輸出", "輔助"], "hasSa": false, "src": "images/c_0096.png"}, {"id": 97, "name": "雪乃", "zhName": "雪乃", "jpName": "ユキノ", "ver": "2.6.0", "date": "2020/06/16", "style": "NS", "obtain": "夢見", "elements": ["水"], "weapon": "弓", "roles": ["輸出"], "hasSa": false, "src": "images/c_0097.png"}, {"id": 98, "name": "緋奈", "zhName": "緋奈", "jpName": "ヒイナ", "ver": "2.6.0", "date": "2020/07/03", "style": "NS", "obtain": "夢見", "elements": ["風"], "weapon": "刀", "roles": ["輸出"], "hasSa": false, "src": "images/c_0098.png"}, {"id": 99, "name": "AS蘿潔塔", "zhName": "AS蘿潔塔", "jpName": "ロゼッタ(AS)", "ver": "2.6.10", "date": "2020/07/16", "style": "AS", "obtain": "夢見", "elements": ["火"], "weapon": "杖", "roles": ["輸出", "輔助"], "hasSa": false, "src": "images/c_0099.png"}, {"id": 100, "name": "AS貝特朗", "zhName": "AS貝特朗", "jpName": "ベルトラン(AS)", "ver": "2.6.20", "date": "2020/07/30", "style": "AS", "obtain": "夢見", "elements": ["地"], "weapon": "槍", "roles": ["輸出", "坦克"], "hasSa": false, "src": "images/c_0100.png"}, {"id": 101, "name": "伊法", "zhName": "伊法", "jpName": "イーファ", "ver": "2.6.30", "date": "2020/08/13", "style": "NS", "obtain": "夢見", "elements": ["風"], "weapon": "槌", "roles": ["輔助"], "hasSa": false, "src": "images/c_0101.png"}, {"id": 102, "name": "AS皓月", "zhName": "AS皓月", "jpName": "ホオズキ(AS)", "ver": "2.6.40", "date": "2020/08/27", "style": "AS", "obtain": "夢見", "elements": ["火"], "weapon": "弓", "roles": ["輸出"], "hasSa": false, "src": "images/c_0102.png"}, {"id": 104, "name": "AS伊露露", "zhName": "AS伊露露", "jpName": "イルルゥ(AS)", "ver": "2.6.50", "date": "2020/09/10", "style": "AS", "obtain": "夢見", "elements": ["風"], "weapon": "斧", "roles": ["輸出"], "hasSa": false, "src": "images/c_0104.png"}, {"id": 105, "name": "AS尤因", "zhName": "AS尤因", "jpName": "ユーイン(AS)", "ver": "2.6.60", "date": "2020/09/24", "style": "AS", "obtain": "夢見", "elements": ["火"], "weapon": "槌", "roles": ["輸出"], "hasSa": false, "src": "images/c_0105.png"}, {"id": 106, "name": "米露莎", "zhName": "米露莎", "jpName": "ミルシャ", "ver": "2.6.70", "date": "2020/10/15", "style": "NS", "obtain": "夢見", "elements": ["地", "陰"], "weapon": "槍", "roles": ["輸出"], "hasSa": false, "src": "images/c_0106.png"}, {"id": 107, "name": "AS希斯梅娜", "zhName": "AS希斯梅娜", "jpName": "ヒスメナ(AS)", "ver": "2.7.0", "date": "2020/10/29", "style": "AS", "obtain": "夢見", "elements": ["水"], "weapon": "槍", "roles": ["輸出"], "hasSa": false, "src": "images/c_0107.png"}, {"id": 110, "name": "AS拉蒂卡", "zhName": "AS拉蒂卡", "jpName": "ラディカ(AS)", "ver": "2.7.10", "date": "2020/11/10", "style": "AS", "obtain": "夢見", "elements": ["火"], "weapon": "杖", "roles": ["輸出", "輔助"], "hasSa": false, "src": "images/c_0110.png"}, {"id": 111, "name": "AS米悠", "zhName": "AS米悠", "jpName": "ミーユ(AS)", "ver": "2.7.20", "date": "2020/11/20", "style": "AS", "obtain": "夢見", "elements": ["火"], "weapon": "劍", "roles": ["輸出", "輔助"], "hasSa": false, "src": "images/c_0111.png"}, {"id": 112, "name": "伊薇拉", "zhName": "伊薇拉", "jpName": "イウェラ", "ver": "2.7.30", "date": "2020/12/03", "style": "NS", "obtain": "夢見", "elements": ["水", "晶"], "weapon": "槍", "roles": ["輸出", "輔助"], "hasSa": true, "src": "images/c_0112.png"}, {"id": 115, "name": "AS杜拿利斯", "zhName": "AS杜拿利斯", "jpName": "デュナリス(AS)", "ver": "2.7.50", "date": "2020/12/17", "style": "AS", "obtain": "夢見", "elements": ["風"], "weapon": "杖", "roles": ["輸出", "輔助"], "hasSa": false, "src": "images/c_0115.png"}, {"id": 118, "name": "ES玫莉娜", "zhName": "ES玫莉娜", "jpName": "メリナ(ES)", "ver": "2.7.52", "date": "2020/12/31", "style": "ES", "obtain": "夢見", "elements": ["水", "雷"], "weapon": "拳", "roles": ["輸出", "輔助"], "hasSa": false, "src": "images/c_0118.png"}, {"id": 119, "name": "AS時雨", "zhName": "AS時雨", "jpName": "シグレ(AS)", "ver": "2.7.60", "date": "2021/01/14", "style": "AS", "obtain": "夢見", "elements": ["水"], "weapon": "刀", "roles": ["輸出"], "hasSa": false, "src": "images/c_0119.png"}, {"id": 120, "name": "AS提拉米蘇", "zhName": "AS提拉米蘇", "jpName": "ティラミス(AS)", "ver": "2.7.70", "date": "2021/01/28", "style": "AS", "obtain": "夢見", "elements": ["地"], "weapon": "槍", "roles": ["輸出"], "hasSa": false, "src": "images/c_0120.png"}, {"id": 121, "name": "梅莉莎", "zhName": "梅莉莎", "jpName": "メリッサ", "ver": "2.7.80", "date": "2021/02/09", "style": "NS", "obtain": "夢見", "elements": ["風", "晶"], "weapon": "刀", "roles": ["輸出", "輔助"], "hasSa": true, "src": "images/c_0121.png"}, {"id": 122, "name": "美露迪", "zhName": "美露迪", "jpName": "メロディ", "ver": "2.7.90", "date": "2021/02/25", "style": "NS", "obtain": "夢見", "elements": ["風"], "weapon": "杖", "roles": ["輸出"], "hasSa": false, "src": "images/c_0122.png"}, {"id": 123, "name": "AS琪路莉露", "zhName": "AS琪路莉露", "jpName": "チルリル(AS)", "ver": "2.8.0", "date": "2021/03/11", "style": "AS", "obtain": "夢見", "elements": ["火", "陰"], "weapon": "劍", "roles": ["輸出"], "hasSa": false, "src": "images/c_0123.png"}, {"id": 125, "name": "普萊", "zhName": "普萊", "jpName": "プライ", "ver": "2.8.50", "date": "2021/03/25", "style": "NS", "obtain": "夢見", "elements": ["火"], "weapon": "槌", "roles": ["補師", "坦克"], "hasSa": false, "src": "images/c_0125.png"}, {"id": 126, "name": "AS燕", "zhName": "AS燕", "jpName": "ツバメ(AS)", "ver": "2.8.50", "date": "2021/03/25", "style": "AS", "obtain": "夢見", "elements": ["地"], "weapon": "拳", "roles": ["輸出"], "hasSa": false, "src": "images/c_0126.png"}, {"id": 128, "name": "貓可可", "zhName": "貓可可", "jpName": "ねここ", "ver": "2.9.0", "date": "2021/04/14", "style": "NS", "obtain": "夢見", "elements": ["地"], "weapon": "斧", "roles": ["輸出", "輔助"], "hasSa": false, "src": "images/c_0128.jpg"}, {"id": 129, "name": "ES月華", "zhName": "ES月華", "jpName": "ツキハ(ES)", "ver": "2.9.0", "date": "2021/04/14", "style": "ES", "obtain": "夢見", "elements": ["風"], "weapon": "弓", "roles": ["輸出"], "hasSa": false, "src": "images/c_0129.png"}, {"id": 130, "name": "格拉姆巴雷爾", "zhName": "格拉姆巴雷爾", "jpName": "ガラムバレル", "ver": "2.9.10", "date": "2021/04/27", "style": "NS", "obtain": "夢見", "elements": ["風"], "weapon": "槍", "roles": ["坦克"], "hasSa": false, "src": "images/c_0130.jpg"}, {"id": 131, "name": "AS霧華", "zhName": "AS霧華", "jpName": "ミュンファ(AS)", "ver": "2.9.20", "date": "2021/05/13", "style": "AS", "obtain": "夢見", "elements": ["地"], "weapon": "槌", "roles": ["輸出"], "hasSa": false, "src": "images/c_0131.png"}, {"id": 132, "name": "玫", "zhName": "玫", "jpName": "メイ", "ver": "2.9.50", "date": "2021/06/10", "style": "NS", "obtain": "夢見", "elements": ["地"], "weapon": "槌", "roles": ["輸出"], "hasSa": false, "src": "images/c_0132.png"}, {"id": 133, "name": "AS維克多", "zhName": "AS維克多", "jpName": "ヴィクト(AS)", "ver": "2.9.50", "date": "2021/06/10", "style": "AS", "obtain": "夢見", "elements": ["風", "雷"], "weapon": "刀", "roles": ["輸出"], "hasSa": false, "src": "images/c_0133.png"}, {"id": 134, "name": "AS千代", "zhName": "AS千代", "jpName": "チヨ(AS)", "ver": "2.9.60", "date": "2021/06/24", "style": "AS", "obtain": "夢見", "elements": ["地"], "weapon": "杖", "roles": ["輸出", "輔助"], "hasSa": false, "src": "images/c_0134.png"}, {"id": 135, "name": "AS哈迪", "zhName": "AS哈迪", "jpName": "ハーディー(AS)", "ver": "2.9.72", "date": "2021/07/16", "style": "AS", "obtain": "夢見", "elements": ["火"], "weapon": "拳", "roles": ["輸出"], "hasSa": false, "src": "images/c_0135.png"}, {"id": 136, "name": "碧琪卡", "zhName": "碧琪卡", "jpName": "ピチカ", "ver": "2.10.0", "date": "2021/07/29", "style": "NS", "obtain": "夢見", "elements": ["火"], "weapon": "弓", "roles": ["輔助"], "hasSa": false, "src": "images/c_0136.png"}, {"id": 138, "name": "AS桔梗", "zhName": "AS桔梗", "jpName": "キキョウ(AS)", "ver": "2.10.5", "date": "2021/08/19", "style": "AS", "obtain": "夢見", "elements": ["風"], "weapon": "斧", "roles": ["輸出"], "hasSa": false, "src": "images/c_0138.png"}, {"id": 140, "name": "ES娜基", "zhName": "ES娜基", "jpName": "ナギ(ES)", "ver": "2.10.10", "date": "2021/08/30", "style": "ES", "obtain": "夢見", "elements": ["水", "晶"], "weapon": "杖", "roles": ["輸出"], "hasSa": false, "src": "images/c_0140.png"}, {"id": 141, "name": "AS塞維羅", "zhName": "AS塞維羅", "jpName": "ゼヴィーロ(AS)", "ver": "2.10.30", "date": "2021/09/15", "style": "AS", "obtain": "夢見", "elements": ["水"], "weapon": "斧", "roles": ["輸出", "輔助"], "hasSa": false, "src": "images/c_0141.png"}, {"id": 142, "name": "雛菊", "zhName": "雛菊", "jpName": "ヒナギク", "ver": "2.10.50", "date": "2021/09/30", "style": "NS", "obtain": "夢見", "elements": ["地"], "weapon": "槌", "roles": ["輸出"], "hasSa": false, "src": "images/c_0142.png"}, {"id": 143, "name": "ES伊絲卡", "zhName": "ES伊絲卡", "jpName": "イスカ(ES)", "ver": "2.11.0", "date": "2021/10/14", "style": "ES", "obtain": "夢見", "elements": ["火", "陰"], "weapon": "劍", "roles": ["輸出", "坦克"], "hasSa": false, "src": "images/c_0143.png"}, {"id": 144, "name": "AC伊絲卡", "zhName": "AC伊絲卡", "jpName": "黒衣の刀使い (異時層イスカ)", "ver": "2.11.10", "date": "2021/10/28", "style": "AC", "obtain": "夢見", "elements": ["地", "陰"], "weapon": "刀", "roles": ["輸出"], "hasSa": false, "src": "images/c_0144.png"}, {"id": 145, "name": "AC杜伊", "zhName": "AC杜伊", "jpName": "赤套の炎使い (異時層デューイ)", "ver": "2.11.20", "date": "2021/11/16", "style": "AC", "obtain": "夢見", "elements": ["火", "晶"], "weapon": "拳", "roles": ["輔助"], "hasSa": false, "src": "images/c_0145.png"}, {"id": 146, "name": "AC蘇賽特", "zhName": "AC蘇賽特", "jpName": "碧光の鎌使い (異時層シュゼット)", "ver": "2.11.30", "date": "2021/11/30", "style": "AC", "obtain": "夢見", "elements": ["風"], "weapon": "斧", "roles": ["輸出"], "hasSa": false, "src": "images/c_0146.png"}, {"id": 147, "name": "AS米絲特蕾婭", "zhName": "AS米絲特蕾婭", "jpName": "ミストレア(AS)", "ver": "2.11.50", "date": "2021/12/09", "style": "AS", "obtain": "夢見", "elements": ["風", "晶"], "weapon": "弓", "roles": ["輸出", "輔助"], "hasSa": false, "src": "images/c_0147.png"}, {"id": 151, "name": "芙朗姆拉比絲", "zhName": "芙朗姆拉比絲", "jpName": "フラムラピス", "ver": "2.11.60", "date": "2021/12/24", "style": "NS", "obtain": "夢見", "elements": ["水"], "weapon": "杖", "roles": ["輸出"], "hasSa": false, "src": "images/c_0151.png"}, {"id": 153, "name": "AC杜娃", "zhName": "AC杜娃", "jpName": "紫装の槍使い (異時層トゥーヴァ)", "ver": "2.11.60追加", "date": "2021/12/31", "style": "AC", "obtain": "夢見", "elements": ["地"], "weapon": "槍", "roles": ["輸出"], "hasSa": false, "src": "images/c_0153.png"}, {"id": 154, "name": "AC普蕾米婭", "zhName": "AC普蕾米婭", "jpName": "銀織の雷使い (異時層プレメア)", "ver": "2.11.70", "date": "2022/01/14", "style": "AC", "obtain": "夢見", "elements": ["水", "雷"], "weapon": "弓", "roles": ["輸出", "輔助"], "hasSa": false, "src": "images/c_0154.png"}, {"id": 156, "name": "ES蘇賽特", "zhName": "ES蘇賽特", "jpName": "シュゼット(ES)", "ver": "2.12.0", "date": "2022/01/28", "style": "ES", "obtain": "夢見", "elements": ["火"], "weapon": "槌", "roles": ["輸出"], "hasSa": false, "src": "images/c_0156.png"}, {"id": 157, "name": "伊娃", "zhName": "伊娃", "jpName": "エヴァ", "ver": "2.12.10", "date": "2022/02/10", "style": "NS", "obtain": "夢見", "elements": ["水", "晶"], "weapon": "杖", "roles": ["輸出"], "hasSa": true, "src": "images/c_0157.png"}, {"id": 158, "name": "賽溫", "zhName": "賽溫", "jpName": "セヴェン", "ver": "2.12.20", "date": "2022/02/22", "style": "NS", "obtain": "夢見", "elements": ["風"], "weapon": "杖", "roles": ["輸出"], "hasSa": false, "src": "images/c_0158.png"}, {"id": 159, "name": "AS乙葉", "zhName": "AS乙葉", "jpName": "オトハ(AS)", "ver": "2.12.20", "date": "2022/02/22", "style": "AS", "obtain": "夢見", "elements": ["地"], "weapon": "刀", "roles": ["輸出"], "hasSa": false, "src": "images/c_0159.png"}, {"id": 160, "name": "AS米露莎", "zhName": "AS米露莎", "jpName": "ミルシャ(AS)", "ver": "2.12.50", "date": "2022/03/18", "style": "AS", "obtain": "夢見", "elements": ["地", "陰"], "weapon": "槍", "roles": ["輔助"], "hasSa": false, "src": "images/c_0160.png"}, {"id": 161, "name": "AS菲羅", "zhName": "AS菲羅", "jpName": "フィロ(AS)", "ver": "2.12.60", "date": "2022/03/30", "style": "AS", "obtain": "夢見", "elements": ["水"], "weapon": "斧", "roles": ["輸出"], "hasSa": false, "src": "images/c_0161.png"}, {"id": 162, "name": "ES米悠", "zhName": "ES米悠", "jpName": "ミーユ(ES)", "ver": "2.13.0", "date": "2022/04/12", "style": "ES", "obtain": "夢見", "elements": ["地", "雷"], "weapon": "槍", "roles": ["輸出"], "hasSa": false, "src": "images/c_0162.png"}, {"id": 164, "name": "奧爾蕾雅", "zhName": "奧爾蕾雅", "jpName": "オルレイア", "ver": "2.13.0", "date": "2022/04/12", "style": "NS", "obtain": "夢見", "elements": ["火", "雷"], "weapon": "斧", "roles": ["輸出", "輔助"], "hasSa": false, "src": "images/c_0164.png"}, {"id": 165, "name": "AS拉迪亞斯", "zhName": "AS拉迪亞斯", "jpName": "ラディアス(AS)", "ver": "2.13.10", "date": "2022/04/27", "style": "AS", "obtain": "夢見", "elements": ["火"], "weapon": "劍", "roles": ["輔助", "坦克"], "hasSa": false, "src": "images/c_0165.png"}, {"id": 167, "name": "AC紫央", "zhName": "AC紫央", "jpName": "墨染の軍師 (異時層シオン)", "ver": "2.13.20", "date": "2022/05/12", "style": "AC", "obtain": "夢見", "elements": ["火"], "weapon": "杖", "roles": ["輸出", "輔助"], "hasSa": false, "src": "images/c_0167.png"}, {"id": 169, "name": "AS伊法", "zhName": "AS伊法", "jpName": "イーファ(AS)", "ver": "2.13.30", "date": "2022/05/26", "style": "AS", "obtain": "夢見", "elements": ["風"], "weapon": "槌", "roles": ["輔助"], "hasSa": false, "src": "images/c_0169.png"}, {"id": 170, "name": "阿爾瑪", "zhName": "阿爾瑪", "jpName": "アルマ", "ver": "2.13.50", "date": "2022/06/09", "style": "NS", "obtain": "夢見", "elements": ["晶"], "weapon": "弓", "roles": ["輸出"], "hasSa": false, "src": "images/c_0170.png"}, {"id": 171, "name": "AS蕾蕾", "zhName": "AS蕾蕾", "jpName": "レレ(AS)", "ver": "2.13.60", "date": "2022/06/23", "style": "AS", "obtain": "夢見", "elements": ["水"], "weapon": "杖", "roles": ["輸出"], "hasSa": false, "src": "images/c_0171.png"}, {"id": 172, "name": "AS雪乃", "zhName": "AS雪乃", "jpName": "ユキノ(AS)", "ver": "2.13.70", "date": "2022/07/07", "style": "AS", "obtain": "夢見", "elements": ["水"], "weapon": "弓", "roles": ["輔助"], "hasSa": false, "src": "images/c_0172.png"}, {"id": 174, "name": "AS蘇依萊", "zhName": "AS蘇依萊", "jpName": "ソイラ(AS)", "ver": "2.13.81", "date": "2022/07/28", "style": "AS", "obtain": "夢見", "elements": ["風"], "weapon": "槍", "roles": ["輔助", "坦克"], "hasSa": false, "src": "images/c_0174.png"}, {"id": 176, "name": "ES克勞特", "zhName": "ES克勞特", "jpName": "クロード(ES)", "ver": "2.14.0", "date": "2022/08/09", "style": "ES", "obtain": "夢見", "elements": ["地"], "weapon": "劍", "roles": ["輔助"], "hasSa": false, "src": "images/c_0176.png"}, {"id": 177, "name": "AS申西雅", "zhName": "AS申西雅", "jpName": "シンシア(AS)", "ver": "2.14.10", "date": "2022/08/25", "style": "AS", "obtain": "夢見", "elements": ["風"], "weapon": "劍", "roles": ["輸出"], "hasSa": false, "src": "images/c_0177.png"}, {"id": 178, "name": "AS維婭卡", "zhName": "AS維婭卡", "jpName": "ヴィアッカ(AS)", "ver": "2.14.21", "date": "2022/09/08", "style": "AS", "obtain": "夢見", "elements": ["風"], "weapon": "槌", "roles": ["輸出"], "hasSa": false, "src": "images/c_0178.png"}, {"id": 179, "name": "AS貓可可", "zhName": "AS貓可可", "jpName": "ねここ(AS)", "ver": "2.14.30", "date": "2022/09/21", "style": "AS", "obtain": "夢見", "elements": ["地"], "weapon": "斧", "roles": ["輔助"], "hasSa": false, "src": "images/c_0179.png"}, {"id": 180, "name": "AC月華", "zhName": "AC月華", "jpName": "花咲の姫君 (異時層ツキハ)", "ver": "2.14.50", "date": "2022/10/06", "style": "AC", "obtain": "夢見", "elements": ["火"], "weapon": "槍", "roles": ["輸出", "輔助"], "hasSa": false, "src": "images/c_0180.png"}, {"id": 182, "name": "米娜爾卡", "zhName": "米娜爾卡", "jpName": "ミナルカ", "ver": "3.0.0", "date": "2022/11/01", "style": "NS", "obtain": "夢見", "elements": ["火"], "weapon": "劍", "roles": ["輸出"], "hasSa": false, "src": "images/c_0182.png"}, {"id": 184, "name": "AS芙朗姆拉比絲", "zhName": "AS芙朗姆拉比絲", "jpName": "フラムラピス(AS)", "ver": "3.0.0追加", "date": "2022/11/11", "style": "AS", "obtain": "夢見", "elements": ["水"], "weapon": "杖", "roles": ["輸出", "輔助"], "hasSa": false, "src": "images/c_0184.png"}, {"id": 185, "name": "AS格拉姆巴雷爾", "zhName": "AS格拉姆巴雷爾", "jpName": "ガラムバレル(AS)", "ver": "3.0.10", "date": "2022/11/24", "style": "AS", "obtain": "夢見", "elements": ["風"], "weapon": "槍", "roles": ["輸出"], "hasSa": false, "src": "images/c_0185.png"}, {"id": 186, "name": "AS緋奈", "zhName": "AS緋奈", "jpName": "ヒイナ(AS)", "ver": "3.0.20", "date": "2022/12/06", "style": "AS", "obtain": "夢見", "elements": ["風"], "weapon": "刀", "roles": ["輸出", "坦克"], "hasSa": false, "src": "images/c_0186.png"}, {"id": 190, "name": "AC希斯梅娜", "zhName": "AC希斯梅娜", "jpName": "月華の令嬢 (異時層ヒスメナ)", "ver": "3.0.50", "date": "2022/12/20", "style": "AC", "obtain": "夢見", "elements": ["水"], "weapon": "劍", "roles": ["輸出", "輔助"], "hasSa": false, "src": "images/c_0190.png"}, {"id": 192, "name": "ES瑪莉艾爾", "zhName": "ES瑪莉艾爾", "jpName": "マリエル(ES)", "ver": "3.0.50追加", "date": "2022/12/30", "style": "ES", "obtain": "夢見", "elements": ["晶"], "weapon": "拳", "roles": ["輸出", "輔助"], "hasSa": false, "src": "images/c_0192.png"}, {"id": 193, "name": "AC皓月", "zhName": "AC皓月", "jpName": "銀朱の九尾 (異時層ホオズキ)", "ver": "3.0.60", "date": "2023/01/12", "style": "AC", "obtain": "夢見", "elements": ["火"], "weapon": "槍", "roles": ["輸出", "輔助"], "hasSa": false, "src": "images/c_0193.png"}, {"id": 194, "name": "AS杜伊", "zhName": "AS杜伊", "jpName": "デューイ(AS)", "ver": "3.0.70", "date": "2023/01/26", "style": "AS", "obtain": "夢見", "elements": ["水"], "weapon": "拳", "roles": ["輸出"], "hasSa": false, "src": "images/c_0194.png"}, {"id": 195, "name": "艾妮", "zhName": "艾妮", "jpName": "エニ", "ver": "3.0.80", "date": "2023/02/09", "style": "NS", "obtain": "夢見", "elements": ["火", "陰"], "weapon": "杖", "roles": ["輔助"], "hasSa": true, "src": "images/c_0195.png"}, {"id": 196, "name": "八雲", "zhName": "八雲", "jpName": "ヤクモ", "ver": "3.1.0", "date": "2023/02/28", "style": "NS", "obtain": "夢見", "elements": ["陰"], "weapon": "杖", "roles": ["輸出"], "hasSa": false, "src": "images/c_0196.png"}, {"id": 198, "name": "AC夏濃", "zhName": "AC夏濃", "jpName": "残影の佳人 (異時層シャノン)", "ver": "3.1.10", "date": "2023/03/16", "style": "AC", "obtain": "夢見", "elements": ["地"], "weapon": "劍", "roles": ["輸出"], "hasSa": false, "src": "images/c_0198.png"}, {"id": 199, "name": "AS拉布莉", "zhName": "AS拉布莉", "jpName": "ラブリ(AS)", "ver": "3.1.20", "date": "2023/03/30", "style": "AS", "obtain": "夢見", "elements": ["火"], "weapon": "拳", "roles": ["輸出", "輔助", "坦克"], "hasSa": false, "src": "images/c_0199.png"}, {"id": 201, "name": "ES杜娃", "zhName": "ES杜娃", "jpName": "トゥーヴァ(ES)", "ver": "3.1.50", "date": "2023/04/12", "style": "ES", "obtain": "夢見", "elements": ["水", "陰"], "weapon": "槌", "roles": ["輸出", "輔助"], "hasSa": false, "src": "images/c_0201.png"}, {"id": 202, "name": "賽絲塔", "zhName": "賽絲塔", "jpName": "セスタ", "ver": "3.1.50", "date": "2023/04/12", "style": "NS", "obtain": "夢見", "elements": ["風"], "weapon": "刀", "roles": ["輸出"], "hasSa": false, "src": "images/c_0202.png"}, {"id": 203, "name": "AS碧琪卡", "zhName": "AS碧琪卡", "jpName": "ピチカ(AS)", "ver": "3.1.60", "date": "2023/04/27", "style": "AS", "obtain": "夢見", "elements": ["火"], "weapon": "弓", "roles": ["輸出", "輔助"], "hasSa": false, "src": "images/c_0203.png"}, {"id": 204, "name": "AC伊露露", "zhName": "AC伊露露", "jpName": "深緋の刈人 (異時層イルルゥ)", "ver": "3.1.71", "date": "2023/05/11", "style": "AC", "obtain": "夢見", "elements": ["水"], "weapon": "斧", "roles": ["輸出", "輔助"], "hasSa": false, "src": "images/c_0204.png"}, {"id": 205, "name": "AS普蕾米婭", "zhName": "AS普蕾米婭", "jpName": "プレメア(AS)", "ver": "3.1.80", "date": "2023/05/25", "style": "AS", "obtain": "夢見", "elements": ["地"], "weapon": "弓", "roles": ["輸出", "輔助"], "hasSa": false, "src": "images/c_0205.png"}, {"id": 206, "name": "貝內迪特", "zhName": "貝內迪特", "jpName": "ベネディト", "ver": "3.2.0", "date": "2023/06/08", "style": "NS", "obtain": "夢見", "elements": ["風", "無"], "weapon": "斧", "roles": ["輸出"], "hasSa": false, "src": "images/c_0206.png"}, {"id": 207, "name": "艾爾席兒", "zhName": "艾爾席兒", "jpName": "エルシール", "ver": "3.2.0", "date": "2023/06/08", "style": "NS", "obtain": "夢見", "elements": ["水"], "weapon": "劍", "roles": ["輔助"], "hasSa": false, "src": "images/c_0207.png"}, {"id": 208, "name": "ES菲露米娜", "zhName": "ES菲露米娜", "jpName": "フェルミナ(ES)", "ver": "3.2.10", "date": "2023/06/22", "style": "ES", "obtain": "夢見", "elements": ["水"], "weapon": "斧", "roles": ["輸出"], "hasSa": false, "src": "images/c_0208.png"}, {"id": 209, "name": "AS美露迪", "zhName": "AS美露迪", "jpName": "メロディ(AS)", "ver": "3.2.20", "date": "2023/07/06", "style": "AS", "obtain": "夢見", "elements": ["風"], "weapon": "杖", "roles": ["輸出", "輔助"], "hasSa": false, "src": "images/c_0209.png"}, {"id": 211, "name": "AC杜拿利斯", "zhName": "AC杜拿利斯", "jpName": "夢吟の詩人 (異時層デュナリス)", "ver": "3.2.30", "date": "2023/07/20", "style": "AC", "obtain": "夢見", "elements": ["水"], "weapon": "杖", "roles": ["輔助", "坦克"], "hasSa": false, "src": "images/c_0211.png"}, {"id": 212, "name": "AS帕莉莎", "zhName": "AS帕莉莎", "jpName": "パリサ(AS)", "ver": "3.2.40", "date": "2023/08/03", "style": "AS", "obtain": "夢見", "elements": ["火"], "weapon": "弓", "roles": ["輸出", "輔助"], "hasSa": false, "src": "images/c_0212.png"}, {"id": 213, "name": "薇列特", "zhName": "薇列特", "jpName": "ヴェレット", "ver": "3.3.0", "date": "2023/08/24", "style": "NS", "obtain": "夢見", "elements": ["雷"], "weapon": "槌", "roles": ["輸出", "輔助"], "hasSa": false, "src": "images/c_0213.png"}, {"id": 215, "name": "AC霧華", "zhName": "AC霧華", "jpName": "白磁の魔人 (異時層ミュンファ)", "ver": "3.3.0追加", "date": "2023/09/07", "style": "AC", "obtain": "夢見", "elements": ["地"], "weapon": "杖", "roles": ["輔助", "補師"], "hasSa": false, "src": "images/c_0215.png"}, {"id": 216, "name": "AS奧爾蕾雅", "zhName": "AS奧爾蕾雅", "jpName": "オルレイア(AS)", "ver": "3.3.10", "date": "2023/09/21", "style": "AS", "obtain": "夢見", "elements": ["火", "雷"], "weapon": "斧", "roles": ["輔助", "坦克"], "hasSa": false, "src": "images/c_0216.png"}, {"id": 217, "name": "AS波姆", "zhName": "AS波姆", "jpName": "ポム(AS)", "ver": "3.3.20", "date": "2023/10/05", "style": "AS", "obtain": "夢見", "elements": ["火"], "weapon": "杖", "roles": ["輸出", "輔助"], "hasSa": false, "src": "images/c_0217.png"}, {"id": 218, "name": "塞利艾斯", "zhName": "塞利艾斯", "jpName": "セリエス", "ver": "3.4.0", "date": "2023/10/26", "style": "NS", "obtain": "夢見", "elements": ["地"], "weapon": "弓", "roles": ["輸出"], "hasSa": true, "src": "images/c_0218.png"}, {"id": 219, "name": "奧珀朧", "zhName": "奧珀朧", "jpName": "オボロ", "ver": "3.4.10", "date": "2023/11/09", "style": "NS", "obtain": "夢見", "elements": ["雷"], "weapon": "刀", "roles": ["輸出"], "hasSa": true, "src": "images/c_0219.png"}, {"id": 220, "name": "薇涅妃卡", "zhName": "薇涅妃卡", "jpName": "ウェネーフィカ", "ver": "3.5.0", "date": "2023/12/07", "style": "NS", "obtain": "夢見", "elements": ["水", "陰"], "weapon": "弓", "roles": ["輸出", "輔助"], "hasSa": true, "src": "images/c_0220.png"}, {"id": 224, "name": "AS阿爾瑪", "zhName": "AS阿爾瑪", "jpName": "アルマ(AS)", "ver": "3.5.10", "date": "2023/12/21", "style": "AS", "obtain": "夢見", "elements": ["晶"], "weapon": "弓", "roles": ["輸出", "輔助", "補師", "坦克"], "hasSa": true, "src": "images/c_0224.png"}, {"id": 225, "name": "ES琪路莉露", "zhName": "ES琪路莉露", "jpName": "チルリル(ES)", "ver": "3.5.10追加", "date": "2023/12/31", "style": "ES", "obtain": "夢見", "elements": ["晶"], "weapon": "劍", "roles": ["輸出", "輔助"], "hasSa": true, "src": "images/c_0225.png"}, {"id": 226, "name": "AC茜", "zhName": "AC茜", "jpName": "菊花の剣客 (異時層アカネ)", "ver": "3.5.20", "date": "2024/01/11", "style": "AC", "obtain": "夢見", "elements": ["地"], "weapon": "刀", "roles": ["輸出", "輔助"], "hasSa": true, "src": "images/c_0226.png"}, {"id": 228, "name": "梅璐匹琵亞", "zhName": "梅璐匹琵亞", "jpName": "メルピピア", "ver": "3.5.50", "date": "2024/01/26", "style": "NS", "obtain": "夢見", "elements": ["風"], "weapon": "劍", "roles": ["輔助"], "hasSa": true, "src": "images/c_0228.png"}, {"id": 229, "name": "莎薩卡", "zhName": "莎薩卡", "jpName": "サザンカ", "ver": "3.5.60", "date": "2024/02/08", "style": "NS", "obtain": "夢見", "elements": ["火"], "weapon": "斧", "roles": ["輸出", "輔助"], "hasSa": true, "src": "images/c_0229.png"}, {"id": 230, "name": "AS伊薇拉", "zhName": "AS伊薇拉", "jpName": "イウェラ(AS)", "ver": "3.5.70", "date": "2024/02/22", "style": "AS", "obtain": "夢見", "elements": ["水", "晶"], "weapon": "槍", "roles": ["輸出", "輔助"], "hasSa": true, "src": "images/c_0230.png"}, {"id": 231, "name": "AS雛菊", "zhName": "AS雛菊", "jpName": "ヒナギク(AS)", "ver": "3.5.70追加", "date": "2024/03/08", "style": "AS", "obtain": "夢見", "elements": ["地"], "weapon": "槌", "roles": ["輸出", "輔助"], "hasSa": true, "src": "images/c_0231.png"}, {"id": 232, "name": "枯岐那沃", "zhName": "枯岐那沃", "jpName": "クチナワ", "ver": "3.6.0", "date": "2024/03/21", "style": "NS", "obtain": "夢見", "elements": ["地"], "weapon": "杖", "roles": ["輸出"], "hasSa": true, "src": "images/c_0232.png"}, {"id": 233, "name": "仙華", "zhName": "仙華", "jpName": "シェンファ", "ver": "3.6.50", "date": "2024/04/12", "style": "NS", "obtain": "夢見", "elements": ["無"], "weapon": "杖", "roles": ["輸出", "輔助"], "hasSa": true, "src": "images/c_0233.png"}, {"id": 234, "name": "ES安娜貝爾", "zhName": "ES安娜貝爾", "jpName": "アナベル(ES)", "ver": "3.6.50", "date": "2024/04/12", "style": "ES", "obtain": "夢見", "elements": ["火"], "weapon": "槍", "roles": ["輸出", "輔助", "坦克"], "hasSa": true, "src": "images/c_0234.png"}, {"id": 236, "name": "AC西雅爾", "zhName": "AC西雅爾", "jpName": "電影の明星 (異時層シエル)", "ver": "3.7.0", "date": "2024/04/25", "style": "AC", "obtain": "夢見", "elements": ["地", "雷"], "weapon": "槌", "roles": ["輸出"], "hasSa": true, "src": "images/c_0236.png"}, {"id": 237, "name": "AS八雲", "zhName": "AS八雲", "jpName": "ヤクモ(AS)", "ver": "3.7.10", "date": "2024/05/09", "style": "AS", "obtain": "夢見", "elements": ["陰"], "weapon": "杖", "roles": ["輸出", "輔助"], "hasSa": true, "src": "images/c_0237.png"}, {"id": 238, "name": "茉莉", "zhName": "茉莉", "jpName": "マツリカ", "ver": "3.7.20", "date": "2024/05/23", "style": "NS", "obtain": "夢見", "elements": ["水"], "weapon": "斧", "roles": ["輔助", "坦克"], "hasSa": true, "src": "images/c_0238.png"}, {"id": 240, "name": "潔爾法妮", "zhName": "潔爾法妮", "jpName": "ジルファニー", "ver": "3.8.0", "date": "2024/06/06", "style": "NS", "obtain": "夢見", "elements": ["水", "晶"], "weapon": "劍", "roles": ["輸出", "輔助"], "hasSa": true, "src": "images/c_0240.png"}, {"id": 241, "name": "AS米娜爾卡", "zhName": "AS米娜爾卡", "jpName": "ミナルカ(AS)", "ver": "3.8.10", "date": "2024/06/20", "style": "AS", "obtain": "夢見", "elements": ["火"], "weapon": "劍", "roles": ["輸出"], "hasSa": true, "src": "images/c_0241.png"}, {"id": 242, "name": "AC雷莉", "zhName": "AC雷莉", "jpName": "韜晦の討手 (異時層レンリ)", "ver": "3.8.15", "date": "2024/07/04", "style": "AC", "obtain": "夢見", "elements": ["火"], "weapon": "拳", "roles": ["輸出", "輔助"], "hasSa": true, "src": "images/c_0242.png"}, {"id": 243, "name": "烏茲赫拉", "zhName": "烏茲赫拉", "jpName": "ウツハラ", "ver": "3.8.20", "date": "2024/07/25", "style": "NS", "obtain": "夢見", "elements": ["雷"], "weapon": "斧", "roles": ["輸出", "坦克"], "hasSa": true, "src": "images/c_0243.png"}, {"id": 244, "name": "AS茲爾巴", "zhName": "AS茲爾巴", "jpName": "ジルバー(AS)", "ver": "3.8.30", "date": "2024/08/08", "style": "AS", "obtain": "夢見", "elements": ["地", "無"], "weapon": "斧", "roles": ["輸出"], "hasSa": true, "src": "images/c_0244.png"}, {"id": 245, "name": "AC謝奈", "zhName": "AC謝奈", "jpName": "茨呪の艶女 (異時層シェイネ)", "ver": "3.8.50", "date": "2024/08/22", "style": "AC", "obtain": "夢見", "elements": ["風", "陰"], "weapon": "槌", "roles": ["輸出", "坦克"], "hasSa": true, "src": "images/c_0245.png"}, {"id": 250, "name": "AS林麗", "zhName": "AS林麗", "jpName": "リンリー(AS)", "ver": "3.8.60", "date": "2024/09/04", "style": "AS", "obtain": "夢見", "elements": ["火"], "weapon": "拳", "roles": ["輸出"], "hasSa": true, "src": "images/c_0250.png"}, {"id": 251, "name": "ES時雨", "zhName": "ES時雨", "jpName": "シグレ(ES)", "ver": "3.9.0", "date": "2024/09/19", "style": "ES", "obtain": "夢見", "elements": ["風"], "weapon": "刀", "roles": ["輸出", "坦克"], "hasSa": true, "src": "images/c_0251.png"}, {"id": 253, "name": "AS賽絲塔", "zhName": "AS賽絲塔", "jpName": "セスタ(AS)", "ver": "3.9.10", "date": "2024/10/10", "style": "AS", "obtain": "夢見", "elements": ["風"], "weapon": "刀", "roles": ["輸出"], "hasSa": true, "src": "images/c_0253.png"}, {"id": 254, "name": "AC燕", "zhName": "AC燕", "jpName": "烏夜の隠密 (異時層ツバメ)", "ver": "3.9.20", "date": "2024/10/24", "style": "AC", "obtain": "夢見", "elements": ["風"], "weapon": "拳", "roles": ["輸出", "輔助"], "hasSa": true, "src": "images/c_0254.png"}, {"id": 255, "name": "AS洛福斯", "zhName": "AS洛福斯", "jpName": "ルーフス(AS)", "ver": "3.9.30", "date": "2024/11/07", "style": "AS", "obtain": "夢見", "elements": ["火"], "weapon": "拳", "roles": ["輸出", "輔助"], "hasSa": true, "src": "images/c_0255.png"}, {"id": 256, "name": "伊津奈", "zhName": "伊津奈", "jpName": "イヅナ", "ver": "3.9.40", "date": "2024/11/20", "style": "NS", "obtain": "夢見", "elements": ["雷"], "weapon": "杖", "roles": ["輸出"], "hasSa": true, "src": "images/c_0256.png"}, {"id": 257, "name": "伊朵", "zhName": "伊朵", "jpName": "イド", "ver": "3.10.0", "date": "2024/12/05", "style": "NS", "obtain": "夢見", "elements": ["地"], "weapon": "拳", "roles": ["輸出"], "hasSa": true, "src": "images/c_0257.png"}, {"id": 261, "name": "AS艾爾席兒", "zhName": "AS艾爾席兒", "jpName": "エルシール(AS)", "ver": "3.10.10", "date": "2024/12/19", "style": "AS", "obtain": "夢見", "elements": ["水"], "weapon": "劍", "roles": ["輔助"], "hasSa": true, "src": "images/c_0261.png"}, {"id": 262, "name": "ES貓可可", "zhName": "ES貓可可", "jpName": "ねここ(ES)", "ver": "3.10.10追加", "date": "2024/12/30", "style": "ES", "obtain": "夢見", "elements": ["風"], "weapon": "弓", "roles": ["輔助"], "hasSa": true, "src": "images/c_0262.png"}, {"id": 263, "name": "AC洛基德", "zhName": "AC洛基德", "jpName": "寂寞の舞台人 (異時層ロキド)", "ver": "3.10.20", "date": "2025/01/09", "style": "AC", "obtain": "夢見", "elements": ["地"], "weapon": "劍", "roles": ["輸出"], "hasSa": true, "src": "images/c_0263.png"}, {"id": 264, "name": "神樂魅", "zhName": "神樂魅", "jpName": "カグラメ", "ver": "3.10.30", "date": "2025/01/23", "style": "NS", "obtain": "夢見", "elements": ["陰"], "weapon": "槌", "roles": ["補師", "坦克"], "hasSa": true, "src": "images/c_0264.png"}, {"id": 265, "name": "諾諾德", "zhName": "諾諾德", "jpName": "ノノルド", "ver": "3.10.40", "date": "2025/02/06", "style": "NS", "obtain": "夢見", "elements": ["無"], "weapon": "杖", "roles": ["輔助", "坦克"], "hasSa": true, "src": "images/c_0265.png"}, {"id": 266, "name": "AS克利霍", "zhName": "AS克利霍", "jpName": "クレルヴォ(AS)", "ver": "3.10.40", "date": "2025/02/06", "style": "AS", "obtain": "夢見", "elements": ["無"], "weapon": "杖", "roles": ["輔助", "補師"], "hasSa": true, "src": "images/c_0266.png"}, {"id": 267, "name": "AC雪乃", "zhName": "AC雪乃", "jpName": "氷塵の歌姫 (異時層ユキノ)", "ver": "3.10.50", "date": "2025/02/20", "style": "AC", "obtain": "夢見", "elements": ["水"], "weapon": "弓", "roles": ["輔助"], "hasSa": true, "src": "images/c_0267.png"}, {"id": 268, "name": "AS小町", "zhName": "AS小町", "jpName": "コマチ(AS)", "ver": "3.10.60", "date": "2025/03/06", "style": "AS", "obtain": "夢見", "elements": ["地"], "weapon": "槍", "roles": ["輸出"], "hasSa": true, "src": "images/c_0268.png"}, {"id": 269, "name": "ASAC紫央", "zhName": "ASAC紫央", "jpName": "墨染の軍師(AS) (異時層シオン(AS))", "ver": "3.10.70", "date": "2025/03/19", "style": "ASAC", "obtain": "夢見", "elements": ["火"], "weapon": "杖", "roles": ["輸出"], "hasSa": true, "src": "images/c_0269.png"}, {"id": 271, "name": "妮路亞", "zhName": "妮路亞", "jpName": "ニルヤ", "ver": "3.11.0", "date": "2025/04/12", "style": "NS", "obtain": "夢見", "elements": ["晶"], "weapon": "拳", "roles": ["輸出"], "hasSa": true, "src": "images/c_0271.png"}, {"id": 272, "name": "ES紫央", "zhName": "ES紫央", "jpName": "シオン(ES)", "ver": "3.11.0", "date": "2025/04/12", "style": "ES", "obtain": "夢見", "elements": ["雷"], "weapon": "刀", "roles": ["輔助"], "hasSa": true, "src": "images/c_0272.png"}, {"id": 274, "name": "AS薇列特", "zhName": "AS薇列特", "jpName": "ヴェレット(AS)", "ver": "3.11.10", "date": "2025/04/24", "style": "AS", "obtain": "夢見", "elements": ["雷"], "weapon": "槌", "roles": ["輸出", "輔助"], "hasSa": true, "src": "images/c_0274.png"}, {"id": 275, "name": "ASAC杜伊", "zhName": "ASAC杜伊", "jpName": "赤套の炎使い(AS) (異時層デューイ(AS))", "ver": "3.11.20", "date": "2025/05/08", "style": "ASAC", "obtain": "夢見", "elements": ["火", "晶"], "weapon": "拳", "roles": ["輸出", "輔助"], "hasSa": true, "src": "images/c_0275.png"}, {"id": 276, "name": "AC拉克萊兒", "zhName": "AC拉克萊兒", "jpName": "義侠の猟人 (異時層ラクレア)", "ver": "3.11.30", "date": "2025/05/22", "style": "AC", "obtain": "夢見", "elements": ["地"], "weapon": "弓", "roles": ["輸出", "輔助"], "hasSa": true, "src": "images/c_0276.png"}, {"id": 277, "name": "莉娜里亞", "zhName": "莉娜里亞", "jpName": "リナリア", "ver": "3.12.0", "date": "2025/06/05", "style": "NS", "obtain": "夢見", "elements": ["火"], "weapon": "劍", "roles": ["輸出", "輔助"], "hasSa": true, "src": "images/c_0277.png"}, {"id": 278, "name": "ASAC蘇賽特", "zhName": "ASAC蘇賽特", "jpName": "碧光の鎌使い(AS) (異時層シュゼット(AS))", "ver": "3.12.10", "date": "2025/06/19", "style": "ASAC", "obtain": "夢見", "elements": ["風"], "weapon": "斧", "roles": ["輸出", "輔助"], "hasSa": false, "src": "images/c_0278.png"}, {"id": 279, "name": "AC時雨", "zhName": "AC時雨", "jpName": "茜袖の旅商人 (異時層シグレ)", "ver": "3.12.20", "date": "2025/07/10", "style": "AC", "obtain": "夢見", "elements": ["地"], "weapon": "劍", "roles": ["輸出", "輔助"], "hasSa": true, "src": "images/c_0279.png"}, {"id": 281, "name": "AS雷文", "zhName": "AS雷文", "jpName": "レイヴン(AS)", "ver": "3.12.30", "date": "2025/07/24", "style": "AS", "obtain": "夢見", "elements": ["地"], "weapon": "杖", "roles": ["輸出"], "hasSa": true, "src": "images/c_0281.png"}, {"id": 282, "name": "ASAC伊絲卡", "zhName": "ASAC伊絲卡", "jpName": "黒衣の刀使い(AS) (異時層イスカ(AS))", "ver": "3.12.40", "date": "2025/08/07", "style": "ASAC", "obtain": "夢見", "elements": ["地", "陰"], "weapon": "刀", "roles": ["輸出"], "hasSa": true, "src": "images/c_0282.png"}, {"id": 283, "name": "ES繆露絲", "zhName": "ES繆露絲", "jpName": "ミュルス(ES)", "ver": "3.12.50", "date": "2025/08/21", "style": "ES", "obtain": "夢見", "elements": ["水"], "weapon": "斧", "roles": ["輸出", "輔助"], "hasSa": true, "src": "images/c_0283.png"}, {"id": 284, "name": "瓦雷斯", "zhName": "瓦雷斯", "jpName": "蒼色の忠臣 (ヴァレス)", "ver": "3.12.60", "date": "2025/09/04", "style": "NS", "obtain": "夢見", "elements": ["陰"], "weapon": "斧", "roles": ["輸出", "坦克"], "hasSa": true, "src": "images/c_0284.png"}, {"id": 285, "name": "妮娜", "zhName": "妮娜", "jpName": "ニナ", "ver": "3.12.70", "date": "2025/09/18", "style": "NS", "obtain": "夢見", "elements": ["晶"], "weapon": "杖", "roles": ["輔助"], "hasSa": true, "src": "images/c_0285.png"}, {"id": 286, "name": "ASAC杜拿利斯", "zhName": "ASAC杜拿利斯", "jpName": "夢吟の詩人(AS) (異時層デュナリス(AS))", "ver": "3.12.80", "date": "2025/10/02", "style": "ASAC", "obtain": "夢見", "elements": ["水"], "weapon": "杖", "roles": ["輸出", "坦克"], "hasSa": true, "src": "images/c_0286.png"}, {"id": 287, "name": "米爾迪", "zhName": "米爾迪", "jpName": "ミルディ", "ver": "3.13.0", "date": "2025/10/16", "style": "NS", "obtain": "夢見", "elements": ["晶"], "weapon": "杖", "roles": ["輔助"], "hasSa": true, "src": "images/c_0287.png"}, {"id": 288, "name": "克拉格霍恩", "zhName": "克拉格霍恩", "jpName": "クラグホーン", "ver": "3.13.10", "date": "2025/11/06", "style": "NS", "obtain": "夢見", "elements": ["陰"], "weapon": "槍", "roles": ["輸出", "坦克"], "hasSa": true, "src": "images/c_0288.png"}, {"id": 289, "name": "ASAC普蕾米婭", "zhName": "ASAC普蕾米婭", "jpName": "銀織の雷使い(AS) (異時層プレメア(AS))", "ver": "3.13.20", "date": "2025/11/20", "style": "ASAC", "obtain": "夢見", "elements": ["水", "雷"], "weapon": "弓", "roles": ["輸出", "輔助"], "hasSa": true, "src": "images/c_0289.png"}, {"id": 290, "name": "薇爾丹塔", "zhName": "薇爾丹塔", "jpName": "ヴェルダンタ", "ver": "3.13.50", "date": "2025/12/04", "style": "NS", "obtain": "夢見", "elements": ["水"], "weapon": "劍", "roles": ["輸出"], "hasSa": true, "src": "images/c_0290.png"}, {"id": 295, "name": "ASAC霧華", "zhName": "ASAC霧華", "jpName": "白磁の魔人(AS) (異時層ミュンファ(AS))", "ver": "3.13.60", "date": "2025/12/18", "style": "ASAC", "obtain": "夢見", "elements": ["地"], "weapon": "杖", "roles": ["輔助"], "hasSa": true, "src": "images/c_0295.png"}, {"id": 296, "name": "ES希斯梅娜", "zhName": "ES希斯梅娜", "jpName": "ヒスメナ(ES)", "ver": "3.13.60追加", "date": "2025/12/30", "style": "ES", "obtain": "夢見", "elements": ["火"], "weapon": "劍", "roles": ["輸出", "輔助"], "hasSa": true, "src": "images/c_0296.png"}, {"id": 297, "name": "AS塞利艾斯", "zhName": "AS塞利艾斯", "jpName": "セリエス(AS)", "ver": "3.13.70", "date": "2026/01/08", "style": "AS", "obtain": "夢見", "elements": ["地"], "weapon": "弓", "roles": ["輸出"], "hasSa": true, "src": "images/c_0297.png"}, {"id": 298, "name": "美麗特", "zhName": "美麗特", "jpName": "メリト", "ver": "3.14.0", "date": "2026/01/22", "style": "NS", "obtain": "夢見", "elements": ["火"], "weapon": "拳", "roles": ["輸出"], "hasSa": true, "src": "images/c_0298.png"}, {"id": 299, "name": "AS羅維娜", "zhName": "AS羅維娜", "jpName": "ラビナ(AS)", "ver": "3.14.10", "date": "2026/02/05", "style": "AS", "obtain": "夢見", "elements": ["火", "風"], "weapon": "弓", "roles": ["輔助"], "hasSa": true, "src": "images/c_0299.png"}, {"id": 301, "name": "AC貓可可", "zhName": "AC貓可可", "jpName": "高踏の妖猫 (異時層ねここ)", "ver": "3.14.20", "date": "2026/02/19", "style": "AC", "obtain": "夢見", "elements": ["雷"], "weapon": "杖", "roles": ["輸出", "輔助"], "hasSa": true, "src": "images/c_0301.png"}, {"id": 302, "name": "ASAC杜娃", "zhName": "ASAC杜娃", "jpName": "紫装の槍使い(AS) (異時層トゥーヴァ(AS))", "ver": "3.14.30", "date": "2026/03/05", "style": "ASAC", "obtain": "夢見", "elements": ["地"], "weapon": "槍", "roles": ["輸出"], "hasSa": true, "src": "images/c_0302.png"}, {"id": 303, "name": "AC麥提", "zhName": "AC麥提", "jpName": "昏蝕の夢魔 (異時層マイティ)", "ver": "3.14.50", "date": "2026/03/19", "style": "AC", "obtain": "夢見", "elements": ["陰"], "weapon": "杖", "roles": ["輸出"], "hasSa": true, "src": "images/c_0303.png"}, {"id": 305, "name": "伊萊諾亞", "zhName": "伊萊諾亞", "jpName": "エレノア", "ver": "3.15.0", "date": "2026/04/12", "style": "NS", "obtain": "夢見", "elements": ["晶"], "weapon": "劍", "roles": ["輸出", "輔助"], "hasSa": true, "src": "images/c_0305.png"}, {"id": 306, "name": "ES芙朗姆拉比絲", "zhName": "ES芙朗姆拉比絲", "jpName": "フラムラピス(ES)", "ver": "3.15.0", "date": "2026/04/12", "style": "ES", "obtain": "夢見", "elements": ["水"], "weapon": "劍", "roles": ["輸出", "輔助"], "hasSa": true, "src": "images/c_0306.png"}, {"id": 308, "name": "ASAC月華", "zhName": "ASAC月華", "jpName": "花咲の姫君(AS) (異時層ツキハ(AS))", "ver": "3.15.10", "date": "2026/04/23", "style": "ASAC", "obtain": "夢見", "elements": ["火"], "weapon": "槍", "roles": ["輔助", "坦克"], "hasSa": true, "src": "images/c_0308.png"}, {"id": 309, "name": "AS枯岐那沃", "zhName": "AS枯岐那沃", "jpName": "クチナワ(AS)", "ver": "3.15.10追加", "date": "2026/05/07", "style": "AS", "obtain": "夢見", "elements": ["地"], "weapon": "杖", "roles": ["輸出", "輔助"], "hasSa": true, "src": "images/c_0309.png"}, {"id": 310, "name": "AS梅璐匹琵亞", "zhName": "AS梅璐匹琵亞", "jpName": "メルピピア(AS)", "ver": "3.15.20", "date": "2026/05/21", "style": "AS", "obtain": "夢見", "elements": ["風"], "weapon": "劍", "roles": ["輔助"], "hasSa": true, "src": "images/c_0310.png"}, {"id": 311, "name": "赫沃珂", "zhName": "赫沃珂", "jpName": "ハヴォック", "ver": "3.15.50", "date": "2026/06/04", "style": "NS", "obtain": "夢見", "elements": ["晶"], "weapon": "拳", "roles": ["輔助"], "hasSa": true, "src": "images/c_0311.png"}, {"id": 313, "name": "AS仙華", "zhName": "AS仙華", "jpName": "シェンファ(AS)", "ver": "3.15.60", "date": "2026/06/18", "style": "AS", "obtain": "夢見", "elements": ["無"], "weapon": "杖", "roles": ["輸出", "輔助"], "hasSa": true, "src": "images/c_0313.png"}, {"id": 314, "name": "ASAC希斯梅娜", "zhName": "ASAC希斯梅娜", "jpName": "月華の令嬢(AS) (異時層ヒスメナ(AS))", "ver": "3.16.0", "date": "2026/07/09", "style": "ASAC", "obtain": "夢見", "elements": ["水"], "weapon": "劍", "roles": ["輸出", "輔助"], "hasSa": false, "src": "images/c_0314.png"}, {"id": 315, "name": "AS艾莉娜", "zhName": "AS艾莉娜", "jpName": "エリナ(AS)", "ver": "3.16.10", "date": "2026/07/23", "style": "AS", "obtain": "夢見", "elements": ["陰"], "weapon": "杖", "roles": ["輔助", "補師"], "hasSa": true, "src": "images/c_0315.png"}, {"id": 316, "name": "泰奧多羅斯", "zhName": "泰奧多羅斯", "jpName": "テオドロス", "ver": "3.16.50", "date": "2026/08/06", "style": "NS", "obtain": "夢見", "elements": ["地"], "weapon": "拳", "roles": ["輸出"], "hasSa": true, "src": "images/c_0316.png"}, {"id": 317, "name": "AC美露迪", "zhName": "AC美露迪", "jpName": "煌々の画人 (異時層メロディ)", "ver": "3.16.60", "date": "2026/08/20", "style": "AC", "obtain": "夢見", "elements": ["火", "水", "雷"], "weapon": "槍", "roles": ["輔助", "補師"], "hasSa": true, "src": "images/c_0317.png"}, {"id": 318, "name": "約露娜", "zhName": "約露娜", "jpName": "ヨルナ", "ver": "3.16.70", "date": "2026/09/03", "style": "NS", "obtain": "夢見", "elements": ["陰"], "weapon": "斧", "roles": ["輸出"], "hasSa": true, "src": "images/c_0318.png"}, {"id": 319, "name": "AS潔爾法妮", "zhName": "AS潔爾法妮", "jpName": "ジルファニー(AS)", "ver": "3.17.0", "date": "2026/09/14", "style": "AS", "obtain": "夢見", "elements": ["水", "晶"], "weapon": "劍", "roles": ["輸出", "坦克"], "hasSa": true, "src": "images/c_0319.png"}, {"id": 320, "name": "菈繆", "zhName": "菈繆", "jpName": "ラミュ", "ver": "3.17.0", "date": "2026/09/17", "style": "NS", "obtain": "夢見", "elements": ["地"], "weapon": "杖", "roles": ["輔助"], "hasSa": true, "src": "images/c_0320.png"}, {"id": 321, "name": "AS達爾尼思", "zhName": "AS達爾尼思", "jpName": "ダルニス(AS)", "ver": "3.17.10", "date": "2026/10/08", "style": "AS", "obtain": "夢見", "elements": ["風"], "weapon": "弓", "roles": ["輸出", "輔助"], "hasSa": true, "src": "images/c_0321.png"}, {"id": 322, "name": "錫音姐", "zhName": "錫音姐", "jpName": "スズネー", "ver": "3.17.50", "date": "2026/10/22", "style": "NS", "obtain": "夢見", "elements": ["陰"], "weapon": "杖", "roles": ["輔助"], "hasSa": true, "src": "images/c_0322.png"}, {"id": 323, "name": "ASAC皓月", "zhName": "ASAC皓月", "jpName": "銀朱の九尾(AS) (異時層ホオズキ(AS))", "ver": "3.17.60", "date": "2026/11/05", "style": "ASAC", "obtain": "夢見", "elements": ["火"], "weapon": "槍", "roles": ["輸出", "輔助"], "hasSa": true, "src": "images/c_0323.png"}, {"id": 324, "name": "AS茉莉", "zhName": "AS茉莉", "jpName": "マツリカ(AS)", "ver": "3.17.70", "date": "2026/11/19", "style": "AS", "obtain": "夢見", "elements": ["水"], "weapon": "斧", "roles": ["輔助", "補師"], "hasSa": true, "src": "images/c_0324.png"}, {"id": 325, "name": "菈茲", "zhName": "菈茲", "jpName": "ラズ", "ver": "3.18.0", "date": "2026/12/03", "style": "NS", "obtain": "夢見", "elements": ["火"], "weapon": "杖", "roles": ["輸出"], "hasSa": true, "src": "images/c_0325.png"}, {"id": 329, "name": "AS莎薩卡", "zhName": "AS莎薩卡", "jpName": "サザンカ(AS)", "ver": "3.18.10", "date": "2026/12/17", "style": "AS", "obtain": "夢見", "elements": ["火"], "weapon": "斧", "roles": ["輔助", "補師"], "hasSa": true, "src": "images/c_0329.png"}];
-const STORAGE_KEY = "ae_all_checkup_v2";
+const APP_VERSION = "1.0.3";
+const ITEMS = [{"id": 1, "name": "洛基德", "zhName": "洛基德", "jpName": "ロキド", "ver": "1.0.0", "date": "2017/04/12", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["地"], "weapon": "拳", "roles": ["輸出", "輔助"], "hasSa": true, "src": "images/c_0001.png"}, {"id": 2, "name": "瑪莉艾爾", "zhName": "瑪莉艾爾", "jpName": "マリエル", "ver": "1.0.0", "date": "2017/04/12", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["無"], "weapon": "杖", "roles": ["輔助", "補師"], "hasSa": true, "src": "images/c_0002.png"}, {"id": 3, "name": "麥提", "zhName": "麥提", "jpName": "マイティ", "ver": "1.0.0", "date": "2017/04/12", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["水"], "weapon": "杖", "roles": ["輸出", "輔助"], "hasSa": true, "src": "images/c_0003.png"}, {"id": 4, "name": "杜娃", "zhName": "杜娃", "jpName": "トゥーヴァ", "ver": "1.0.0", "date": "2017/04/12", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["地"], "weapon": "杖", "roles": ["輸出"], "hasSa": true, "src": "images/c_0004.png"}, {"id": 5, "name": "蘇賽特", "zhName": "蘇賽特", "jpName": "シュゼット", "ver": "1.0.0", "date": "2017/04/12", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["風"], "weapon": "槍", "roles": ["輸出"], "hasSa": true, "src": "images/c_0005.png"}, {"id": 6, "name": "安娜貝爾", "zhName": "安娜貝爾", "jpName": "アナベル", "ver": "1.1.0", "date": "2017/05/10", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["水"], "weapon": "劍", "roles": ["坦克"], "hasSa": true, "src": "images/c_0006.png"}, {"id": 8, "name": "拉克萊兒", "zhName": "拉克萊兒", "jpName": "ラクレア", "ver": "1.1.5", "date": "2017/05/24", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["水"], "weapon": "弓", "roles": ["輸出"], "hasSa": true, "src": "images/c_0008.png"}, {"id": 9, "name": "伊絲卡", "zhName": "伊絲卡", "jpName": "イスカ", "ver": "1.2.0", "date": "2017/06/15", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["風"], "weapon": "刀", "roles": ["輸出", "輔助"], "hasSa": true, "src": "images/c_0009.png"}, {"id": 10, "name": "由奈", "zhName": "由奈", "jpName": "ユナ", "ver": "1.2.5", "date": "2017/07/04", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["無"], "weapon": "杖", "roles": ["輔助", "補師"], "hasSa": true, "src": "images/c_0010.png"}, {"id": 12, "name": "娜基", "zhName": "娜基", "jpName": "ナギ", "ver": "1.3.0", "date": "2017/07/20", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["地"], "weapon": "斧", "roles": ["輸出"], "hasSa": true, "src": "images/c_0012.png"}, {"id": 13, "name": "尤因", "zhName": "尤因", "jpName": "ユーイン", "ver": "1.3.5", "date": "2017/08/08", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["火"], "weapon": "槌", "roles": ["輸出"], "hasSa": true, "src": "images/c_0013.png"}, {"id": 15, "name": "玫莉娜", "zhName": "玫莉娜", "jpName": "メリナ", "ver": "1.4.0", "date": "2017/09/14", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["水"], "weapon": "槌", "roles": ["輸出", "輔助"], "hasSa": true, "src": "images/c_0015.png"}, {"id": 17, "name": "謝提", "zhName": "謝提", "jpName": "セティー", "ver": "1.4.5", "date": "2017/10/05", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["火"], "weapon": "槍", "roles": ["輸出"], "hasSa": true, "src": "images/c_0017.png"}, {"id": 18, "name": "謝奈", "zhName": "謝奈", "jpName": "シェイネ", "ver": "1.4.8", "date": "2017/10/20", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["水"], "weapon": "劍", "roles": ["輸出"], "hasSa": true, "src": "images/c_0018.png"}, {"id": 19, "name": "繆露絲", "zhName": "繆露絲", "jpName": "ミュルス", "ver": "1.4.9", "date": "2017/11/15", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["地"], "weapon": "杖", "roles": ["輔助", "補師"], "hasSa": true, "src": "images/c_0019.png"}, {"id": 20, "name": "AS蘇賽特", "zhName": "AS蘇賽特", "jpName": "シュゼット(AS)", "ver": "1.5.0", "date": "2017/11/24", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["風"], "weapon": "槍", "roles": ["輸出"], "hasSa": false, "src": "images/c_0020.png"}, {"id": 22, "name": "貝特朗", "zhName": "貝特朗", "jpName": "ベルトラン", "ver": "1.5.4", "date": "2017/12/12", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["地"], "weapon": "槍", "roles": ["坦克"], "hasSa": true, "src": "images/c_0022.png"}, {"id": 23, "name": "菲露米娜", "zhName": "菲露米娜", "jpName": "フェルミナ", "ver": "1.5.5", "date": "2017/12/22", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["風"], "weapon": "拳", "roles": ["輸出"], "hasSa": true, "src": "images/c_0023.png"}, {"id": 25, "name": "AS麥提", "zhName": "AS麥提", "jpName": "マイティ(AS)", "ver": "1.5.6", "date": "2017/12/31", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["水"], "weapon": "杖", "roles": ["輸出"], "hasSa": false, "src": "images/c_0025.png"}, {"id": 26, "name": "克勞特", "zhName": "克勞特", "jpName": "クロード", "ver": "1.6.0", "date": "2018/01/29", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["風"], "weapon": "弓", "roles": ["輸出", "輔助"], "hasSa": true, "src": "images/c_0026.png"}, {"id": 27, "name": "月華", "zhName": "月華", "jpName": "ツキハ", "ver": "1.6.5", "date": "2018/02/20", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["火"], "weapon": "刀", "roles": ["輸出"], "hasSa": true, "src": "images/c_0027.png"}, {"id": 29, "name": "AS伊絲卡", "zhName": "AS伊絲卡", "jpName": "イスカ(AS)", "ver": "1.6.7", "date": "2018/03/15", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["風"], "weapon": "刀", "roles": ["輸出"], "hasSa": false, "src": "images/c_0029.png"}, {"id": 30, "name": "夏濃", "zhName": "夏濃", "jpName": "シャノン", "ver": "1.6.8", "date": "2018/03/30", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["風"], "weapon": "劍", "roles": ["輸出"], "hasSa": false, "src": "images/c_0030.png"}, {"id": 32, "name": "雷莉", "zhName": "雷莉", "jpName": "レンリ", "ver": "1.6.8追加", "date": "2018/04/06", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["火", "無"], "weapon": "斧", "roles": ["輸出", "輔助"], "hasSa": true, "src": "images/c_0032.png"}, {"id": 33, "name": "AS杜娃", "zhName": "AS杜娃", "jpName": "トゥーヴァ(AS)", "ver": "1.6.9", "date": "2018/04/12", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["地"], "weapon": "杖", "roles": ["輸出", "輔助"], "hasSa": false, "src": "images/c_0033.png"}, {"id": 34, "name": "艾露嘉", "zhName": "艾露嘉", "jpName": "エルガ", "ver": "1.7.0", "date": "2018/04/27", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["地", "無"], "weapon": "刀", "roles": ["輸出"], "hasSa": false, "src": "images/c_0034.png"}, {"id": 36, "name": "維娜", "zhName": "維娜", "jpName": "ヴェイナ", "ver": "1.7.2", "date": "2018/05/31", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["風"], "weapon": "杖", "roles": ["輸出"], "hasSa": false, "src": "images/c_0036.png"}, {"id": 38, "name": "AS紫央", "zhName": "AS紫央", "jpName": "シオン(AS)", "ver": "1.7.5", "date": "2018/06/28", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["火", "無"], "weapon": "刀", "roles": ["輸出", "坦克"], "hasSa": false, "src": "images/c_0038.png"}, {"id": 39, "name": "杜伊", "zhName": "杜伊", "jpName": "デューイ", "ver": "1.7.8", "date": "2018/07/24", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["水"], "weapon": "拳", "roles": ["輔助"], "hasSa": true, "src": "images/c_0039.png"}, {"id": 40, "name": "拉蒂卡", "zhName": "拉蒂卡", "jpName": "ラディカ", "ver": "1.8.0", "date": "2018/08/14", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["火"], "weapon": "杖", "roles": ["輸出", "輔助"], "hasSa": true, "src": "images/c_0040.png"}, {"id": 41, "name": "伊露露", "zhName": "伊露露", "jpName": "イルルゥ", "ver": "1.8.0追加", "date": "2018/08/21", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["風"], "weapon": "斧", "roles": ["輸出"], "hasSa": true, "src": "images/c_0041.png"}, {"id": 42, "name": "AS拉克萊兒", "zhName": "AS拉克萊兒", "jpName": "ラクレア(AS)", "ver": "1.8.5", "date": "2018/09/13", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["水"], "weapon": "弓", "roles": ["輸出"], "hasSa": false, "src": "images/c_0042.png"}, {"id": 43, "name": "皓月", "zhName": "皓月", "jpName": "ホオズキ", "ver": "1.8.6", "date": "2018/10/25", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["火"], "weapon": "弓", "roles": ["輸出"], "hasSa": true, "src": "images/c_0043.png"}, {"id": 44, "name": "維婭卡", "zhName": "維婭卡", "jpName": "ヴィアッカ", "ver": "1.9.0", "date": "2018/11/29", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["風"], "weapon": "槌", "roles": ["輸出"], "hasSa": false, "src": "images/c_0044.png"}, {"id": 46, "name": "AS玫莉娜", "zhName": "AS玫莉娜", "jpName": "メリナ(AS)", "ver": "1.9.1", "date": "2018/12/13", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["水"], "weapon": "槌", "roles": ["輸出", "補師"], "hasSa": false, "src": "images/c_0046.png"}, {"id": 47, "name": "燕", "zhName": "燕", "jpName": "ツバメ", "ver": "2.0.0", "date": "2018/12/25", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["地"], "weapon": "拳", "roles": ["輸出", "坦克"], "hasSa": true, "src": "images/c_0047.png"}, {"id": 48, "name": "時雨", "zhName": "時雨", "jpName": "シグレ", "ver": "2.0.0追加", "date": "2018/12/31", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["水"], "weapon": "刀", "roles": ["輸出"], "hasSa": false, "src": "images/c_0048.png"}, {"id": 49, "name": "AS茜", "zhName": "AS茜", "jpName": "アカネ(AS)", "ver": "2.0.10", "date": "2019/01/17", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["火"], "weapon": "刀", "roles": ["輸出"], "hasSa": false, "src": "images/c_0049.png"}, {"id": 50, "name": "蘿潔塔", "zhName": "蘿潔塔", "jpName": "ロゼッタ", "ver": "2.0.20", "date": "2019/01/30", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["火"], "weapon": "杖", "roles": ["輔助", "補師"], "hasSa": true, "src": "images/c_0050.png"}, {"id": 51, "name": "AS娜基", "zhName": "AS娜基", "jpName": "ナギ(AS)", "ver": "2.0.30", "date": "2019/02/14", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["地"], "weapon": "斧", "roles": ["輸出"], "hasSa": false, "src": "images/c_0051.png"}, {"id": 53, "name": "菲羅", "zhName": "菲羅", "jpName": "フィロ", "ver": "2.0.50", "date": "2019/02/27", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["水"], "weapon": "斧", "roles": ["輸出", "輔助"], "hasSa": false, "src": "images/c_0053.png"}, {"id": 54, "name": "拉布莉", "zhName": "拉布莉", "jpName": "ラブリ", "ver": "2.0.60", "date": "2019/03/14", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["火"], "weapon": "拳", "roles": ["輸出", "坦克"], "hasSa": true, "src": "images/c_0054.png"}, {"id": 55, "name": "AS洛基德", "zhName": "AS洛基德", "jpName": "ロキド(AS)", "ver": "2.0.70", "date": "2019/03/28", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["地"], "weapon": "拳", "roles": ["輸出"], "hasSa": false, "src": "images/c_0055.png"}, {"id": 57, "name": "AS瑪莉艾爾", "zhName": "AS瑪莉艾爾", "jpName": "マリエル(AS)", "ver": "2.1.0", "date": "2019/04/12", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["無"], "weapon": "杖", "roles": ["補師"], "hasSa": false, "src": "images/c_0057.png"}, {"id": 58, "name": "希斯梅娜", "zhName": "希斯梅娜", "jpName": "ヒスメナ", "ver": "2.1.0", "date": "2019/04/12", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["水"], "weapon": "槍", "roles": ["輸出"], "hasSa": true, "src": "images/c_0058.png"}, {"id": 59, "name": "AS路伊娜", "zhName": "AS路伊娜", "jpName": "ルイナ(AS)", "ver": "2.1.10", "date": "2019/04/30", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["風"], "weapon": "劍", "roles": ["輸出"], "hasSa": false, "src": "images/c_0059.png"}, {"id": 60, "name": "杜拿利斯", "zhName": "杜拿利斯", "jpName": "デュナリス", "ver": "2.1.20", "date": "2019/05/17", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["風"], "weapon": "杖", "roles": ["輔助", "補師"], "hasSa": false, "src": "images/c_0060.png"}, {"id": 61, "name": "AS謝奈", "zhName": "AS謝奈", "jpName": "シェイネ(AS)", "ver": "2.1.30", "date": "2019/05/30", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["水"], "weapon": "劍", "roles": ["輸出"], "hasSa": false, "src": "images/c_0061.png"}, {"id": 62, "name": "AS由奈", "zhName": "AS由奈", "jpName": "ユナ(AS)", "ver": "2.1.40", "date": "2019/06/13", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["水"], "weapon": "杖", "roles": ["輔助"], "hasSa": false, "src": "images/c_0062.png"}, {"id": 64, "name": "AS克勞特", "zhName": "AS克勞特", "jpName": "クロード(AS)", "ver": "2.1.50", "date": "2019/07/01", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["風"], "weapon": "弓", "roles": ["輸出"], "hasSa": false, "src": "images/c_0064.png"}, {"id": 65, "name": "桔梗", "zhName": "桔梗", "jpName": "キキョウ", "ver": "2.1.60", "date": "2019/07/22", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["風"], "weapon": "斧", "roles": ["輸出"], "hasSa": false, "src": "images/c_0065.png"}, {"id": 67, "name": "AS尼姬", "zhName": "AS尼姬", "jpName": "ニケ(AS)", "ver": "2.2.0", "date": "2019/08/08", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["水"], "weapon": "刀", "roles": ["輸出"], "hasSa": false, "src": "images/c_0067.png"}, {"id": 69, "name": "普蕾米婭", "zhName": "普蕾米婭", "jpName": "プレメア", "ver": "2.2.10", "date": "2019/08/21", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["地"], "weapon": "弓", "roles": ["輸出"], "hasSa": false, "src": "images/c_0069.png"}, {"id": 70, "name": "AS謝提", "zhName": "AS謝提", "jpName": "セティー(AS)", "ver": "2.2.14", "date": "2019/09/06", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["火"], "weapon": "槍", "roles": ["輸出", "輔助"], "hasSa": false, "src": "images/c_0070.png"}, {"id": 71, "name": "霧華", "zhName": "霧華", "jpName": "ミュンファ", "ver": "2.2.16", "date": "2019/09/18", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["地"], "weapon": "槌", "roles": ["輔助"], "hasSa": false, "src": "images/c_0071.png"}, {"id": 72, "name": "AS菲露米娜", "zhName": "AS菲露米娜", "jpName": "フェルミナ(AS)", "ver": "2.2.18", "date": "2019/10/01", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["風"], "weapon": "拳", "roles": ["輸出"], "hasSa": false, "src": "images/c_0072.png"}, {"id": 73, "name": "AS艾露嘉", "zhName": "AS艾露嘉", "jpName": "エルガ(AS)", "ver": "2.2.22", "date": "2019/10/31", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["地"], "weapon": "刀", "roles": ["輸出", "輔助"], "hasSa": false, "src": "images/c_0073.png"}, {"id": 75, "name": "提拉米蘇", "zhName": "提拉米蘇", "jpName": "ティラミス", "ver": "2.2.30", "date": "2019/11/15", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["地"], "weapon": "槍", "roles": ["輸出", "輔助"], "hasSa": true, "src": "images/c_0075.png"}, {"id": 76, "name": "AS雷莉", "zhName": "AS雷莉", "jpName": "レンリ(AS)", "ver": "2.2.40", "date": "2019/11/29", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["火"], "weapon": "斧", "roles": ["輸出"], "hasSa": false, "src": "images/c_0076.png"}, {"id": 78, "name": "AS繆露絲", "zhName": "AS繆露絲", "jpName": "ミュルス(AS)", "ver": "2.2.50", "date": "2019/12/12", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["地"], "weapon": "杖", "roles": ["輸出"], "hasSa": false, "src": "images/c_0078.png"}, {"id": 80, "name": "拉迪亞斯", "zhName": "拉迪亞斯", "jpName": "ラディアス", "ver": "2.3.0", "date": "2019/12/26", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["火"], "weapon": "劍", "roles": ["輸出", "坦克"], "hasSa": false, "src": "images/c_0080.png"}, {"id": 83, "name": "AS安娜貝爾", "zhName": "AS安娜貝爾", "jpName": "アナベル(AS)", "ver": "2.3.0追加", "date": "2019/12/31", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["水"], "weapon": "劍", "roles": ["輸出"], "hasSa": false, "src": "images/c_0083.png"}, {"id": 84, "name": "塞維羅", "zhName": "塞維羅", "jpName": "ゼヴィーロ", "ver": "2.3.10", "date": "2020/01/16", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["水"], "weapon": "斧", "roles": ["輸出", "輔助"], "hasSa": true, "src": "images/c_0084.png"}, {"id": 85, "name": "AS維娜", "zhName": "AS維娜", "jpName": "ヴェイナ(AS)", "ver": "2.3.20", "date": "2020/01/30", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["風"], "weapon": "杖", "roles": ["輔助", "補師"], "hasSa": false, "src": "images/c_0085.png"}, {"id": 86, "name": "申西雅", "zhName": "申西雅", "jpName": "シンシア", "ver": "2.3.30", "date": "2020/02/13", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["風"], "weapon": "劍", "roles": ["輸出"], "hasSa": false, "src": "images/c_0086.png"}, {"id": 87, "name": "AS夏濃", "zhName": "AS夏濃", "jpName": "シャノン(AS)", "ver": "2.3.40", "date": "2020/02/27", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["風"], "weapon": "劍", "roles": ["輸出"], "hasSa": false, "src": "images/c_0087.png"}, {"id": 88, "name": "哈迪", "zhName": "哈迪", "jpName": "ハーディー", "ver": "2.4.0", "date": "2020/03/12", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["火"], "weapon": "拳", "roles": ["輸出"], "hasSa": false, "src": "images/c_0088.png"}, {"id": 90, "name": "AS西雅爾", "zhName": "AS西雅爾", "jpName": "シエル(AS)", "ver": "2.4.10", "date": "2020/03/30", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["地"], "weapon": "弓", "roles": ["輸出", "輔助"], "hasSa": false, "src": "images/c_0090.png"}, {"id": 91, "name": "AS芙朗", "zhName": "AS芙朗", "jpName": "フォラン(AS)", "ver": "2.5.0", "date": "2020/04/12", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["水"], "weapon": "槍", "roles": ["輸出"], "hasSa": false, "src": "images/c_0091.png"}, {"id": 92, "name": "琪路莉露", "zhName": "琪路莉露", "jpName": "チルリル", "ver": "2.5.0", "date": "2020/04/12", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["火", "陰"], "weapon": "劍", "roles": ["輸出"], "hasSa": true, "src": "images/c_0092.png"}, {"id": 94, "name": "維克多", "zhName": "維克多", "jpName": "ヴィクト", "ver": "2.5.10", "date": "2020/04/29", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["風", "雷"], "weapon": "刀", "roles": ["輸出"], "hasSa": true, "src": "images/c_0094.png"}, {"id": 95, "name": "米絲特蕾婭", "zhName": "米絲特蕾婭", "jpName": "ミストレア", "ver": "2.5.20", "date": "2020/05/14", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["風", "晶"], "weapon": "弓", "roles": ["輸出"], "hasSa": true, "src": "images/c_0095.png"}, {"id": 96, "name": "AS月華", "zhName": "AS月華", "jpName": "ツキハ(AS)", "ver": "2.5.30", "date": "2020/05/29", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["火"], "weapon": "刀", "roles": ["輸出", "輔助"], "hasSa": false, "src": "images/c_0096.png"}, {"id": 97, "name": "雪乃", "zhName": "雪乃", "jpName": "ユキノ", "ver": "2.6.0", "date": "2020/06/16", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["水"], "weapon": "弓", "roles": ["輸出"], "hasSa": false, "src": "images/c_0097.png"}, {"id": 98, "name": "緋奈", "zhName": "緋奈", "jpName": "ヒイナ", "ver": "2.6.0", "date": "2020/07/03", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["風"], "weapon": "刀", "roles": ["輸出"], "hasSa": false, "src": "images/c_0098.png"}, {"id": 99, "name": "AS蘿潔塔", "zhName": "AS蘿潔塔", "jpName": "ロゼッタ(AS)", "ver": "2.6.10", "date": "2020/07/16", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["火"], "weapon": "杖", "roles": ["輸出", "輔助"], "hasSa": false, "src": "images/c_0099.png"}, {"id": 100, "name": "AS貝特朗", "zhName": "AS貝特朗", "jpName": "ベルトラン(AS)", "ver": "2.6.20", "date": "2020/07/30", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["地"], "weapon": "槍", "roles": ["輸出", "坦克"], "hasSa": false, "src": "images/c_0100.png"}, {"id": 101, "name": "伊法", "zhName": "伊法", "jpName": "イーファ", "ver": "2.6.30", "date": "2020/08/13", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["風"], "weapon": "槌", "roles": ["輔助"], "hasSa": false, "src": "images/c_0101.png"}, {"id": 102, "name": "AS皓月", "zhName": "AS皓月", "jpName": "ホオズキ(AS)", "ver": "2.6.40", "date": "2020/08/27", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["火"], "weapon": "弓", "roles": ["輸出"], "hasSa": false, "src": "images/c_0102.png"}, {"id": 104, "name": "AS伊露露", "zhName": "AS伊露露", "jpName": "イルルゥ(AS)", "ver": "2.6.50", "date": "2020/09/10", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["風"], "weapon": "斧", "roles": ["輸出"], "hasSa": false, "src": "images/c_0104.png"}, {"id": 105, "name": "AS尤因", "zhName": "AS尤因", "jpName": "ユーイン(AS)", "ver": "2.6.60", "date": "2020/09/24", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["火"], "weapon": "槌", "roles": ["輸出"], "hasSa": false, "src": "images/c_0105.png"}, {"id": 106, "name": "米露莎", "zhName": "米露莎", "jpName": "ミルシャ", "ver": "2.6.70", "date": "2020/10/15", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["地", "陰"], "weapon": "槍", "roles": ["輸出"], "hasSa": false, "src": "images/c_0106.png"}, {"id": 107, "name": "AS希斯梅娜", "zhName": "AS希斯梅娜", "jpName": "ヒスメナ(AS)", "ver": "2.7.0", "date": "2020/10/29", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["水"], "weapon": "槍", "roles": ["輸出"], "hasSa": false, "src": "images/c_0107.png"}, {"id": 110, "name": "AS拉蒂卡", "zhName": "AS拉蒂卡", "jpName": "ラディカ(AS)", "ver": "2.7.10", "date": "2020/11/10", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["火"], "weapon": "杖", "roles": ["輸出", "輔助"], "hasSa": false, "src": "images/c_0110.png"}, {"id": 111, "name": "AS米悠", "zhName": "AS米悠", "jpName": "ミーユ(AS)", "ver": "2.7.20", "date": "2020/11/20", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["火"], "weapon": "劍", "roles": ["輸出", "輔助"], "hasSa": false, "src": "images/c_0111.png"}, {"id": 112, "name": "伊薇拉", "zhName": "伊薇拉", "jpName": "イウェラ", "ver": "2.7.30", "date": "2020/12/03", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["水", "晶"], "weapon": "槍", "roles": ["輸出", "輔助"], "hasSa": true, "src": "images/c_0112.png"}, {"id": 115, "name": "AS杜拿利斯", "zhName": "AS杜拿利斯", "jpName": "デュナリス(AS)", "ver": "2.7.50", "date": "2020/12/17", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["風"], "weapon": "杖", "roles": ["輸出", "輔助"], "hasSa": false, "src": "images/c_0115.png"}, {"id": 118, "name": "ES玫莉娜", "zhName": "ES玫莉娜", "jpName": "メリナ(ES)", "ver": "2.7.52", "date": "2020/12/31", "style": "ES", "obtain": "夢見", "isBonus": false, "elements": ["水", "雷"], "weapon": "拳", "roles": ["輸出", "輔助"], "hasSa": false, "src": "images/c_0118.png"}, {"id": 119, "name": "AS時雨", "zhName": "AS時雨", "jpName": "シグレ(AS)", "ver": "2.7.60", "date": "2021/01/14", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["水"], "weapon": "刀", "roles": ["輸出"], "hasSa": false, "src": "images/c_0119.png"}, {"id": 120, "name": "AS提拉米蘇", "zhName": "AS提拉米蘇", "jpName": "ティラミス(AS)", "ver": "2.7.70", "date": "2021/01/28", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["地"], "weapon": "槍", "roles": ["輸出"], "hasSa": false, "src": "images/c_0120.png"}, {"id": 121, "name": "梅莉莎", "zhName": "梅莉莎", "jpName": "メリッサ", "ver": "2.7.80", "date": "2021/02/09", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["風", "晶"], "weapon": "刀", "roles": ["輸出", "輔助"], "hasSa": true, "src": "images/c_0121.png"}, {"id": 122, "name": "美露迪", "zhName": "美露迪", "jpName": "メロディ", "ver": "2.7.90", "date": "2021/02/25", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["風"], "weapon": "杖", "roles": ["輸出"], "hasSa": false, "src": "images/c_0122.png"}, {"id": 123, "name": "AS琪路莉露", "zhName": "AS琪路莉露", "jpName": "チルリル(AS)", "ver": "2.8.0", "date": "2021/03/11", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["火", "陰"], "weapon": "劍", "roles": ["輸出"], "hasSa": false, "src": "images/c_0123.png"}, {"id": 126, "name": "AS燕", "zhName": "AS燕", "jpName": "ツバメ(AS)", "ver": "2.8.50", "date": "2021/03/25", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["地"], "weapon": "拳", "roles": ["輸出"], "hasSa": false, "src": "images/c_0126.png"}, {"id": 128, "name": "貓可可", "zhName": "貓可可", "jpName": "ねここ", "ver": "2.9.0", "date": "2021/04/14", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["地"], "weapon": "斧", "roles": ["輸出", "輔助"], "hasSa": false, "src": "images/c_0128.jpg"}, {"id": 129, "name": "ES月華", "zhName": "ES月華", "jpName": "ツキハ(ES)", "ver": "2.9.0", "date": "2021/04/14", "style": "ES", "obtain": "夢見", "isBonus": false, "elements": ["風"], "weapon": "弓", "roles": ["輸出"], "hasSa": false, "src": "images/c_0129.png"}, {"id": 130, "name": "格拉姆巴雷爾", "zhName": "格拉姆巴雷爾", "jpName": "ガラムバレル", "ver": "2.9.10", "date": "2021/04/27", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["風"], "weapon": "槍", "roles": ["坦克"], "hasSa": false, "src": "images/c_0130.jpg"}, {"id": 131, "name": "AS霧華", "zhName": "AS霧華", "jpName": "ミュンファ(AS)", "ver": "2.9.20", "date": "2021/05/13", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["地"], "weapon": "槌", "roles": ["輸出"], "hasSa": false, "src": "images/c_0131.png"}, {"id": 133, "name": "AS維克多", "zhName": "AS維克多", "jpName": "ヴィクト(AS)", "ver": "2.9.50", "date": "2021/06/10", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["風", "雷"], "weapon": "刀", "roles": ["輸出"], "hasSa": false, "src": "images/c_0133.png"}, {"id": 134, "name": "AS千代", "zhName": "AS千代", "jpName": "チヨ(AS)", "ver": "2.9.60", "date": "2021/06/24", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["地"], "weapon": "杖", "roles": ["輸出", "輔助"], "hasSa": false, "src": "images/c_0134.png"}, {"id": 135, "name": "AS哈迪", "zhName": "AS哈迪", "jpName": "ハーディー(AS)", "ver": "2.9.72", "date": "2021/07/16", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["火"], "weapon": "拳", "roles": ["輸出"], "hasSa": false, "src": "images/c_0135.png"}, {"id": 136, "name": "碧琪卡", "zhName": "碧琪卡", "jpName": "ピチカ", "ver": "2.10.0", "date": "2021/07/29", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["火"], "weapon": "弓", "roles": ["輔助"], "hasSa": false, "src": "images/c_0136.png"}, {"id": 138, "name": "AS桔梗", "zhName": "AS桔梗", "jpName": "キキョウ(AS)", "ver": "2.10.5", "date": "2021/08/19", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["風"], "weapon": "斧", "roles": ["輸出"], "hasSa": false, "src": "images/c_0138.png"}, {"id": 140, "name": "ES娜基", "zhName": "ES娜基", "jpName": "ナギ(ES)", "ver": "2.10.10", "date": "2021/08/30", "style": "ES", "obtain": "夢見", "isBonus": false, "elements": ["水", "晶"], "weapon": "杖", "roles": ["輸出"], "hasSa": false, "src": "images/c_0140.png"}, {"id": 141, "name": "AS塞維羅", "zhName": "AS塞維羅", "jpName": "ゼヴィーロ(AS)", "ver": "2.10.30", "date": "2021/09/15", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["水"], "weapon": "斧", "roles": ["輸出", "輔助"], "hasSa": false, "src": "images/c_0141.png"}, {"id": 142, "name": "雛菊", "zhName": "雛菊", "jpName": "ヒナギク", "ver": "2.10.50", "date": "2021/09/30", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["地"], "weapon": "槌", "roles": ["輸出"], "hasSa": false, "src": "images/c_0142.png"}, {"id": 143, "name": "ES伊絲卡", "zhName": "ES伊絲卡", "jpName": "イスカ(ES)", "ver": "2.11.0", "date": "2021/10/14", "style": "ES", "obtain": "夢見", "isBonus": false, "elements": ["火", "陰"], "weapon": "劍", "roles": ["輸出", "坦克"], "hasSa": false, "src": "images/c_0143.png"}, {"id": 144, "name": "AC伊絲卡", "zhName": "AC伊絲卡", "jpName": "黒衣の刀使い (異時層イスカ)", "ver": "2.11.10", "date": "2021/10/28", "style": "AC", "obtain": "夢見", "isBonus": false, "elements": ["地", "陰"], "weapon": "刀", "roles": ["輸出"], "hasSa": false, "src": "images/c_0144.png"}, {"id": 145, "name": "AC杜伊", "zhName": "AC杜伊", "jpName": "赤套の炎使い (異時層デューイ)", "ver": "2.11.20", "date": "2021/11/16", "style": "AC", "obtain": "夢見", "isBonus": false, "elements": ["火", "晶"], "weapon": "拳", "roles": ["輔助"], "hasSa": false, "src": "images/c_0145.png"}, {"id": 146, "name": "AC蘇賽特", "zhName": "AC蘇賽特", "jpName": "碧光の鎌使い (異時層シュゼット)", "ver": "2.11.30", "date": "2021/11/30", "style": "AC", "obtain": "夢見", "isBonus": false, "elements": ["風"], "weapon": "斧", "roles": ["輸出"], "hasSa": false, "src": "images/c_0146.png"}, {"id": 147, "name": "AS米絲特蕾婭", "zhName": "AS米絲特蕾婭", "jpName": "ミストレア(AS)", "ver": "2.11.50", "date": "2021/12/09", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["風", "晶"], "weapon": "弓", "roles": ["輸出", "輔助"], "hasSa": false, "src": "images/c_0147.png"}, {"id": 151, "name": "芙朗姆拉比絲", "zhName": "芙朗姆拉比絲", "jpName": "フラムラピス", "ver": "2.11.60", "date": "2021/12/24", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["水"], "weapon": "杖", "roles": ["輸出"], "hasSa": false, "src": "images/c_0151.png"}, {"id": 153, "name": "AC杜娃", "zhName": "AC杜娃", "jpName": "紫装の槍使い (異時層トゥーヴァ)", "ver": "2.11.60追加", "date": "2021/12/31", "style": "AC", "obtain": "夢見", "isBonus": false, "elements": ["地"], "weapon": "槍", "roles": ["輸出"], "hasSa": false, "src": "images/c_0153.png"}, {"id": 154, "name": "AC普蕾米婭", "zhName": "AC普蕾米婭", "jpName": "銀織の雷使い (異時層プレメア)", "ver": "2.11.70", "date": "2022/01/14", "style": "AC", "obtain": "夢見", "isBonus": false, "elements": ["水", "雷"], "weapon": "弓", "roles": ["輸出", "輔助"], "hasSa": false, "src": "images/c_0154.png"}, {"id": 156, "name": "ES蘇賽特", "zhName": "ES蘇賽特", "jpName": "シュゼット(ES)", "ver": "2.12.0", "date": "2022/01/28", "style": "ES", "obtain": "夢見", "isBonus": false, "elements": ["火"], "weapon": "槌", "roles": ["輸出"], "hasSa": false, "src": "images/c_0156.png"}, {"id": 157, "name": "伊娃", "zhName": "伊娃", "jpName": "エヴァ", "ver": "2.12.10", "date": "2022/02/10", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["水", "晶"], "weapon": "杖", "roles": ["輸出"], "hasSa": true, "src": "images/c_0157.png"}, {"id": 159, "name": "AS乙葉", "zhName": "AS乙葉", "jpName": "オトハ(AS)", "ver": "2.12.20", "date": "2022/02/22", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["地"], "weapon": "刀", "roles": ["輸出"], "hasSa": false, "src": "images/c_0159.png"}, {"id": 160, "name": "AS米露莎", "zhName": "AS米露莎", "jpName": "ミルシャ(AS)", "ver": "2.12.50", "date": "2022/03/18", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["地", "陰"], "weapon": "槍", "roles": ["輔助"], "hasSa": false, "src": "images/c_0160.png"}, {"id": 161, "name": "AS菲羅", "zhName": "AS菲羅", "jpName": "フィロ(AS)", "ver": "2.12.60", "date": "2022/03/30", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["水"], "weapon": "斧", "roles": ["輸出"], "hasSa": false, "src": "images/c_0161.png"}, {"id": 162, "name": "ES米悠", "zhName": "ES米悠", "jpName": "ミーユ(ES)", "ver": "2.13.0", "date": "2022/04/12", "style": "ES", "obtain": "夢見", "isBonus": false, "elements": ["地", "雷"], "weapon": "槍", "roles": ["輸出"], "hasSa": false, "src": "images/c_0162.png"}, {"id": 164, "name": "奧爾蕾雅", "zhName": "奧爾蕾雅", "jpName": "オルレイア", "ver": "2.13.0", "date": "2022/04/12", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["火", "雷"], "weapon": "斧", "roles": ["輸出", "輔助"], "hasSa": false, "src": "images/c_0164.png"}, {"id": 165, "name": "AS拉迪亞斯", "zhName": "AS拉迪亞斯", "jpName": "ラディアス(AS)", "ver": "2.13.10", "date": "2022/04/27", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["火"], "weapon": "劍", "roles": ["輔助", "坦克"], "hasSa": false, "src": "images/c_0165.png"}, {"id": 167, "name": "AC紫央", "zhName": "AC紫央", "jpName": "墨染の軍師 (異時層シオン)", "ver": "2.13.20", "date": "2022/05/12", "style": "AC", "obtain": "夢見", "isBonus": false, "elements": ["火"], "weapon": "杖", "roles": ["輸出", "輔助"], "hasSa": false, "src": "images/c_0167.png"}, {"id": 169, "name": "AS伊法", "zhName": "AS伊法", "jpName": "イーファ(AS)", "ver": "2.13.30", "date": "2022/05/26", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["風"], "weapon": "槌", "roles": ["輔助"], "hasSa": false, "src": "images/c_0169.png"}, {"id": 170, "name": "阿爾瑪", "zhName": "阿爾瑪", "jpName": "アルマ", "ver": "2.13.50", "date": "2022/06/09", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["晶"], "weapon": "弓", "roles": ["輸出"], "hasSa": false, "src": "images/c_0170.png"}, {"id": 171, "name": "AS蕾蕾", "zhName": "AS蕾蕾", "jpName": "レレ(AS)", "ver": "2.13.60", "date": "2022/06/23", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["水"], "weapon": "杖", "roles": ["輸出"], "hasSa": false, "src": "images/c_0171.png"}, {"id": 172, "name": "AS雪乃", "zhName": "AS雪乃", "jpName": "ユキノ(AS)", "ver": "2.13.70", "date": "2022/07/07", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["水"], "weapon": "弓", "roles": ["輔助"], "hasSa": false, "src": "images/c_0172.png"}, {"id": 174, "name": "AS蘇依萊", "zhName": "AS蘇依萊", "jpName": "ソイラ(AS)", "ver": "2.13.81", "date": "2022/07/28", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["風"], "weapon": "槍", "roles": ["輔助", "坦克"], "hasSa": false, "src": "images/c_0174.png"}, {"id": 176, "name": "ES克勞特", "zhName": "ES克勞特", "jpName": "クロード(ES)", "ver": "2.14.0", "date": "2022/08/09", "style": "ES", "obtain": "夢見", "isBonus": false, "elements": ["地"], "weapon": "劍", "roles": ["輔助"], "hasSa": false, "src": "images/c_0176.png"}, {"id": 177, "name": "AS申西雅", "zhName": "AS申西雅", "jpName": "シンシア(AS)", "ver": "2.14.10", "date": "2022/08/25", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["風"], "weapon": "劍", "roles": ["輸出"], "hasSa": false, "src": "images/c_0177.png"}, {"id": 178, "name": "AS維婭卡", "zhName": "AS維婭卡", "jpName": "ヴィアッカ(AS)", "ver": "2.14.21", "date": "2022/09/08", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["風"], "weapon": "槌", "roles": ["輸出"], "hasSa": false, "src": "images/c_0178.png"}, {"id": 179, "name": "AS貓可可", "zhName": "AS貓可可", "jpName": "ねここ(AS)", "ver": "2.14.30", "date": "2022/09/21", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["地"], "weapon": "斧", "roles": ["輔助"], "hasSa": false, "src": "images/c_0179.png"}, {"id": 180, "name": "AC月華", "zhName": "AC月華", "jpName": "花咲の姫君 (異時層ツキハ)", "ver": "2.14.50", "date": "2022/10/06", "style": "AC", "obtain": "夢見", "isBonus": false, "elements": ["火"], "weapon": "槍", "roles": ["輸出", "輔助"], "hasSa": false, "src": "images/c_0180.png"}, {"id": 182, "name": "米娜爾卡", "zhName": "米娜爾卡", "jpName": "ミナルカ", "ver": "3.0.0", "date": "2022/11/01", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["火"], "weapon": "劍", "roles": ["輸出"], "hasSa": false, "src": "images/c_0182.png"}, {"id": 184, "name": "AS芙朗姆拉比絲", "zhName": "AS芙朗姆拉比絲", "jpName": "フラムラピス(AS)", "ver": "3.0.0追加", "date": "2022/11/11", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["水"], "weapon": "杖", "roles": ["輸出", "輔助"], "hasSa": false, "src": "images/c_0184.png"}, {"id": 185, "name": "AS格拉姆巴雷爾", "zhName": "AS格拉姆巴雷爾", "jpName": "ガラムバレル(AS)", "ver": "3.0.10", "date": "2022/11/24", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["風"], "weapon": "槍", "roles": ["輸出"], "hasSa": false, "src": "images/c_0185.png"}, {"id": 186, "name": "AS緋奈", "zhName": "AS緋奈", "jpName": "ヒイナ(AS)", "ver": "3.0.20", "date": "2022/12/06", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["風"], "weapon": "刀", "roles": ["輸出", "坦克"], "hasSa": false, "src": "images/c_0186.png"}, {"id": 190, "name": "AC希斯梅娜", "zhName": "AC希斯梅娜", "jpName": "月華の令嬢 (異時層ヒスメナ)", "ver": "3.0.50", "date": "2022/12/20", "style": "AC", "obtain": "夢見", "isBonus": false, "elements": ["水"], "weapon": "劍", "roles": ["輸出", "輔助"], "hasSa": false, "src": "images/c_0190.png"}, {"id": 192, "name": "ES瑪莉艾爾", "zhName": "ES瑪莉艾爾", "jpName": "マリエル(ES)", "ver": "3.0.50追加", "date": "2022/12/30", "style": "ES", "obtain": "夢見", "isBonus": false, "elements": ["晶"], "weapon": "拳", "roles": ["輸出", "輔助"], "hasSa": false, "src": "images/c_0192.png"}, {"id": 193, "name": "AC皓月", "zhName": "AC皓月", "jpName": "銀朱の九尾 (異時層ホオズキ)", "ver": "3.0.60", "date": "2023/01/12", "style": "AC", "obtain": "夢見", "isBonus": false, "elements": ["火"], "weapon": "槍", "roles": ["輸出", "輔助"], "hasSa": false, "src": "images/c_0193.png"}, {"id": 194, "name": "AS杜伊", "zhName": "AS杜伊", "jpName": "デューイ(AS)", "ver": "3.0.70", "date": "2023/01/26", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["水"], "weapon": "拳", "roles": ["輸出"], "hasSa": false, "src": "images/c_0194.png"}, {"id": 195, "name": "艾妮", "zhName": "艾妮", "jpName": "エニ", "ver": "3.0.80", "date": "2023/02/09", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["火", "陰"], "weapon": "杖", "roles": ["輔助"], "hasSa": true, "src": "images/c_0195.png"}, {"id": 196, "name": "八雲", "zhName": "八雲", "jpName": "ヤクモ", "ver": "3.1.0", "date": "2023/02/28", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["陰"], "weapon": "杖", "roles": ["輸出"], "hasSa": false, "src": "images/c_0196.png"}, {"id": 198, "name": "AC夏濃", "zhName": "AC夏濃", "jpName": "残影の佳人 (異時層シャノン)", "ver": "3.1.10", "date": "2023/03/16", "style": "AC", "obtain": "夢見", "isBonus": false, "elements": ["地"], "weapon": "劍", "roles": ["輸出"], "hasSa": false, "src": "images/c_0198.png"}, {"id": 199, "name": "AS拉布莉", "zhName": "AS拉布莉", "jpName": "ラブリ(AS)", "ver": "3.1.20", "date": "2023/03/30", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["火"], "weapon": "拳", "roles": ["輸出", "輔助", "坦克"], "hasSa": false, "src": "images/c_0199.png"}, {"id": 201, "name": "ES杜娃", "zhName": "ES杜娃", "jpName": "トゥーヴァ(ES)", "ver": "3.1.50", "date": "2023/04/12", "style": "ES", "obtain": "夢見", "isBonus": false, "elements": ["水", "陰"], "weapon": "槌", "roles": ["輸出", "輔助"], "hasSa": false, "src": "images/c_0201.png"}, {"id": 202, "name": "賽絲塔", "zhName": "賽絲塔", "jpName": "セスタ", "ver": "3.1.50", "date": "2023/04/12", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["風"], "weapon": "刀", "roles": ["輸出"], "hasSa": false, "src": "images/c_0202.png"}, {"id": 203, "name": "AS碧琪卡", "zhName": "AS碧琪卡", "jpName": "ピチカ(AS)", "ver": "3.1.60", "date": "2023/04/27", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["火"], "weapon": "弓", "roles": ["輸出", "輔助"], "hasSa": false, "src": "images/c_0203.png"}, {"id": 204, "name": "AC伊露露", "zhName": "AC伊露露", "jpName": "深緋の刈人 (異時層イルルゥ)", "ver": "3.1.71", "date": "2023/05/11", "style": "AC", "obtain": "夢見", "isBonus": false, "elements": ["水"], "weapon": "斧", "roles": ["輸出", "輔助"], "hasSa": false, "src": "images/c_0204.png"}, {"id": 205, "name": "AS普蕾米婭", "zhName": "AS普蕾米婭", "jpName": "プレメア(AS)", "ver": "3.1.80", "date": "2023/05/25", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["地"], "weapon": "弓", "roles": ["輸出", "輔助"], "hasSa": false, "src": "images/c_0205.png"}, {"id": 207, "name": "艾爾席兒", "zhName": "艾爾席兒", "jpName": "エルシール", "ver": "3.2.0", "date": "2023/06/08", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["水"], "weapon": "劍", "roles": ["輔助"], "hasSa": false, "src": "images/c_0207.png"}, {"id": 208, "name": "ES菲露米娜", "zhName": "ES菲露米娜", "jpName": "フェルミナ(ES)", "ver": "3.2.10", "date": "2023/06/22", "style": "ES", "obtain": "夢見", "isBonus": false, "elements": ["水"], "weapon": "斧", "roles": ["輸出"], "hasSa": false, "src": "images/c_0208.png"}, {"id": 209, "name": "AS美露迪", "zhName": "AS美露迪", "jpName": "メロディ(AS)", "ver": "3.2.20", "date": "2023/07/06", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["風"], "weapon": "杖", "roles": ["輸出", "輔助"], "hasSa": false, "src": "images/c_0209.png"}, {"id": 211, "name": "AC杜拿利斯", "zhName": "AC杜拿利斯", "jpName": "夢吟の詩人 (異時層デュナリス)", "ver": "3.2.30", "date": "2023/07/20", "style": "AC", "obtain": "夢見", "isBonus": false, "elements": ["水"], "weapon": "杖", "roles": ["輔助", "坦克"], "hasSa": false, "src": "images/c_0211.png"}, {"id": 212, "name": "AS帕莉莎", "zhName": "AS帕莉莎", "jpName": "パリサ(AS)", "ver": "3.2.40", "date": "2023/08/03", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["火"], "weapon": "弓", "roles": ["輸出", "輔助"], "hasSa": false, "src": "images/c_0212.png"}, {"id": 213, "name": "薇列特", "zhName": "薇列特", "jpName": "ヴェレット", "ver": "3.3.0", "date": "2023/08/24", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["雷"], "weapon": "槌", "roles": ["輸出", "輔助"], "hasSa": false, "src": "images/c_0213.png"}, {"id": 215, "name": "AC霧華", "zhName": "AC霧華", "jpName": "白磁の魔人 (異時層ミュンファ)", "ver": "3.3.0追加", "date": "2023/09/07", "style": "AC", "obtain": "夢見", "isBonus": false, "elements": ["地"], "weapon": "杖", "roles": ["輔助", "補師"], "hasSa": false, "src": "images/c_0215.png"}, {"id": 216, "name": "AS奧爾蕾雅", "zhName": "AS奧爾蕾雅", "jpName": "オルレイア(AS)", "ver": "3.3.10", "date": "2023/09/21", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["火", "雷"], "weapon": "斧", "roles": ["輔助", "坦克"], "hasSa": false, "src": "images/c_0216.png"}, {"id": 217, "name": "AS波姆", "zhName": "AS波姆", "jpName": "ポム(AS)", "ver": "3.3.20", "date": "2023/10/05", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["火"], "weapon": "杖", "roles": ["輸出", "輔助"], "hasSa": false, "src": "images/c_0217.png"}, {"id": 218, "name": "塞利艾斯", "zhName": "塞利艾斯", "jpName": "セリエス", "ver": "3.4.0", "date": "2023/10/26", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["地"], "weapon": "弓", "roles": ["輸出"], "hasSa": true, "src": "images/c_0218.png"}, {"id": 219, "name": "奧珀朧", "zhName": "奧珀朧", "jpName": "オボロ", "ver": "3.4.10", "date": "2023/11/09", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["雷"], "weapon": "刀", "roles": ["輸出"], "hasSa": true, "src": "images/c_0219.png"}, {"id": 220, "name": "薇涅妃卡", "zhName": "薇涅妃卡", "jpName": "ウェネーフィカ", "ver": "3.5.0", "date": "2023/12/07", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["水", "陰"], "weapon": "弓", "roles": ["輸出", "輔助"], "hasSa": true, "src": "images/c_0220.png"}, {"id": 224, "name": "AS阿爾瑪", "zhName": "AS阿爾瑪", "jpName": "アルマ(AS)", "ver": "3.5.10", "date": "2023/12/21", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["晶"], "weapon": "弓", "roles": ["輸出", "輔助", "補師", "坦克"], "hasSa": true, "src": "images/c_0224.png"}, {"id": 225, "name": "ES琪路莉露", "zhName": "ES琪路莉露", "jpName": "チルリル(ES)", "ver": "3.5.10追加", "date": "2023/12/31", "style": "ES", "obtain": "夢見", "isBonus": false, "elements": ["晶"], "weapon": "劍", "roles": ["輸出", "輔助"], "hasSa": true, "src": "images/c_0225.png"}, {"id": 226, "name": "AC茜", "zhName": "AC茜", "jpName": "菊花の剣客 (異時層アカネ)", "ver": "3.5.20", "date": "2024/01/11", "style": "AC", "obtain": "夢見", "isBonus": false, "elements": ["地"], "weapon": "刀", "roles": ["輸出", "輔助"], "hasSa": true, "src": "images/c_0226.png"}, {"id": 228, "name": "梅璐匹琵亞", "zhName": "梅璐匹琵亞", "jpName": "メルピピア", "ver": "3.5.50", "date": "2024/01/26", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["風"], "weapon": "劍", "roles": ["輔助"], "hasSa": true, "src": "images/c_0228.png"}, {"id": 229, "name": "莎薩卡", "zhName": "莎薩卡", "jpName": "サザンカ", "ver": "3.5.60", "date": "2024/02/08", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["火"], "weapon": "斧", "roles": ["輸出", "輔助"], "hasSa": true, "src": "images/c_0229.png"}, {"id": 230, "name": "AS伊薇拉", "zhName": "AS伊薇拉", "jpName": "イウェラ(AS)", "ver": "3.5.70", "date": "2024/02/22", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["水", "晶"], "weapon": "槍", "roles": ["輸出", "輔助"], "hasSa": true, "src": "images/c_0230.png"}, {"id": 231, "name": "AS雛菊", "zhName": "AS雛菊", "jpName": "ヒナギク(AS)", "ver": "3.5.70追加", "date": "2024/03/08", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["地"], "weapon": "槌", "roles": ["輸出", "輔助"], "hasSa": true, "src": "images/c_0231.png"}, {"id": 232, "name": "枯岐那沃", "zhName": "枯岐那沃", "jpName": "クチナワ", "ver": "3.6.0", "date": "2024/03/21", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["地"], "weapon": "杖", "roles": ["輸出"], "hasSa": true, "src": "images/c_0232.png"}, {"id": 233, "name": "仙華", "zhName": "仙華", "jpName": "シェンファ", "ver": "3.6.50", "date": "2024/04/12", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["無"], "weapon": "杖", "roles": ["輸出", "輔助"], "hasSa": true, "src": "images/c_0233.png"}, {"id": 234, "name": "ES安娜貝爾", "zhName": "ES安娜貝爾", "jpName": "アナベル(ES)", "ver": "3.6.50", "date": "2024/04/12", "style": "ES", "obtain": "夢見", "isBonus": false, "elements": ["火"], "weapon": "槍", "roles": ["輸出", "輔助", "坦克"], "hasSa": true, "src": "images/c_0234.png"}, {"id": 236, "name": "AC西雅爾", "zhName": "AC西雅爾", "jpName": "電影の明星 (異時層シエル)", "ver": "3.7.0", "date": "2024/04/25", "style": "AC", "obtain": "夢見", "isBonus": false, "elements": ["地", "雷"], "weapon": "槌", "roles": ["輸出"], "hasSa": true, "src": "images/c_0236.png"}, {"id": 237, "name": "AS八雲", "zhName": "AS八雲", "jpName": "ヤクモ(AS)", "ver": "3.7.10", "date": "2024/05/09", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["陰"], "weapon": "杖", "roles": ["輸出", "輔助"], "hasSa": true, "src": "images/c_0237.png"}, {"id": 238, "name": "茉莉", "zhName": "茉莉", "jpName": "マツリカ", "ver": "3.7.20", "date": "2024/05/23", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["水"], "weapon": "斧", "roles": ["輔助", "坦克"], "hasSa": true, "src": "images/c_0238.png"}, {"id": 240, "name": "潔爾法妮", "zhName": "潔爾法妮", "jpName": "ジルファニー", "ver": "3.8.0", "date": "2024/06/06", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["水", "晶"], "weapon": "劍", "roles": ["輸出", "輔助"], "hasSa": true, "src": "images/c_0240.png"}, {"id": 241, "name": "AS米娜爾卡", "zhName": "AS米娜爾卡", "jpName": "ミナルカ(AS)", "ver": "3.8.10", "date": "2024/06/20", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["火"], "weapon": "劍", "roles": ["輸出"], "hasSa": true, "src": "images/c_0241.png"}, {"id": 242, "name": "AC雷莉", "zhName": "AC雷莉", "jpName": "韜晦の討手 (異時層レンリ)", "ver": "3.8.15", "date": "2024/07/04", "style": "AC", "obtain": "夢見", "isBonus": false, "elements": ["火"], "weapon": "拳", "roles": ["輸出", "輔助"], "hasSa": true, "src": "images/c_0242.png"}, {"id": 243, "name": "烏茲赫拉", "zhName": "烏茲赫拉", "jpName": "ウツハラ", "ver": "3.8.20", "date": "2024/07/25", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["雷"], "weapon": "斧", "roles": ["輸出", "坦克"], "hasSa": true, "src": "images/c_0243.png"}, {"id": 244, "name": "AS茲爾巴", "zhName": "AS茲爾巴", "jpName": "ジルバー(AS)", "ver": "3.8.30", "date": "2024/08/08", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["地", "無"], "weapon": "斧", "roles": ["輸出"], "hasSa": true, "src": "images/c_0244.png"}, {"id": 245, "name": "AC謝奈", "zhName": "AC謝奈", "jpName": "茨呪の艶女 (異時層シェイネ)", "ver": "3.8.50", "date": "2024/08/22", "style": "AC", "obtain": "夢見", "isBonus": false, "elements": ["風", "陰"], "weapon": "槌", "roles": ["輸出", "坦克"], "hasSa": true, "src": "images/c_0245.png"}, {"id": 250, "name": "AS林麗", "zhName": "AS林麗", "jpName": "リンリー(AS)", "ver": "3.8.60", "date": "2024/09/04", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["火"], "weapon": "拳", "roles": ["輸出"], "hasSa": true, "src": "images/c_0250.png"}, {"id": 251, "name": "ES時雨", "zhName": "ES時雨", "jpName": "シグレ(ES)", "ver": "3.9.0", "date": "2024/09/19", "style": "ES", "obtain": "夢見", "isBonus": false, "elements": ["風"], "weapon": "刀", "roles": ["輸出", "坦克"], "hasSa": true, "src": "images/c_0251.png"}, {"id": 253, "name": "AS賽絲塔", "zhName": "AS賽絲塔", "jpName": "セスタ(AS)", "ver": "3.9.10", "date": "2024/10/10", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["風"], "weapon": "刀", "roles": ["輸出"], "hasSa": true, "src": "images/c_0253.png"}, {"id": 254, "name": "AC燕", "zhName": "AC燕", "jpName": "烏夜の隠密 (異時層ツバメ)", "ver": "3.9.20", "date": "2024/10/24", "style": "AC", "obtain": "夢見", "isBonus": false, "elements": ["風"], "weapon": "拳", "roles": ["輸出", "輔助"], "hasSa": true, "src": "images/c_0254.png"}, {"id": 255, "name": "AS洛福斯", "zhName": "AS洛福斯", "jpName": "ルーフス(AS)", "ver": "3.9.30", "date": "2024/11/07", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["火"], "weapon": "拳", "roles": ["輸出", "輔助"], "hasSa": true, "src": "images/c_0255.png"}, {"id": 256, "name": "伊津奈", "zhName": "伊津奈", "jpName": "イヅナ", "ver": "3.9.40", "date": "2024/11/20", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["雷"], "weapon": "杖", "roles": ["輸出"], "hasSa": true, "src": "images/c_0256.png"}, {"id": 257, "name": "伊朵", "zhName": "伊朵", "jpName": "イド", "ver": "3.10.0", "date": "2024/12/05", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["地"], "weapon": "拳", "roles": ["輸出"], "hasSa": true, "src": "images/c_0257.png"}, {"id": 261, "name": "AS艾爾席兒", "zhName": "AS艾爾席兒", "jpName": "エルシール(AS)", "ver": "3.10.10", "date": "2024/12/19", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["水"], "weapon": "劍", "roles": ["輔助"], "hasSa": true, "src": "images/c_0261.png"}, {"id": 262, "name": "ES貓可可", "zhName": "ES貓可可", "jpName": "ねここ(ES)", "ver": "3.10.10追加", "date": "2024/12/30", "style": "ES", "obtain": "夢見", "isBonus": false, "elements": ["風"], "weapon": "弓", "roles": ["輔助"], "hasSa": true, "src": "images/c_0262.png"}, {"id": 263, "name": "AC洛基德", "zhName": "AC洛基德", "jpName": "寂寞の舞台人 (異時層ロキド)", "ver": "3.10.20", "date": "2025/01/09", "style": "AC", "obtain": "夢見", "isBonus": false, "elements": ["地"], "weapon": "劍", "roles": ["輸出"], "hasSa": true, "src": "images/c_0263.png"}, {"id": 264, "name": "神樂魅", "zhName": "神樂魅", "jpName": "カグラメ", "ver": "3.10.30", "date": "2025/01/23", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["陰"], "weapon": "槌", "roles": ["補師", "坦克"], "hasSa": true, "src": "images/c_0264.png"}, {"id": 265, "name": "諾諾德", "zhName": "諾諾德", "jpName": "ノノルド", "ver": "3.10.40", "date": "2025/02/06", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["無"], "weapon": "杖", "roles": ["輔助", "坦克"], "hasSa": true, "src": "images/c_0265.png"}, {"id": 266, "name": "AS克利霍", "zhName": "AS克利霍", "jpName": "クレルヴォ(AS)", "ver": "3.10.40", "date": "2025/02/06", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["無"], "weapon": "杖", "roles": ["輔助", "補師"], "hasSa": true, "src": "images/c_0266.png"}, {"id": 267, "name": "AC雪乃", "zhName": "AC雪乃", "jpName": "氷塵の歌姫 (異時層ユキノ)", "ver": "3.10.50", "date": "2025/02/20", "style": "AC", "obtain": "夢見", "isBonus": false, "elements": ["水"], "weapon": "弓", "roles": ["輔助"], "hasSa": true, "src": "images/c_0267.png"}, {"id": 268, "name": "AS小町", "zhName": "AS小町", "jpName": "コマチ(AS)", "ver": "3.10.60", "date": "2025/03/06", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["地"], "weapon": "槍", "roles": ["輸出"], "hasSa": true, "src": "images/c_0268.png"}, {"id": 269, "name": "ASAC紫央", "zhName": "ASAC紫央", "jpName": "墨染の軍師(AS) (異時層シオン(AS))", "ver": "3.10.70", "date": "2025/03/19", "style": "ASAC", "obtain": "夢見", "isBonus": false, "elements": ["火"], "weapon": "杖", "roles": ["輸出"], "hasSa": true, "src": "images/c_0269.png"}, {"id": 271, "name": "妮路亞", "zhName": "妮路亞", "jpName": "ニルヤ", "ver": "3.11.0", "date": "2025/04/12", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["晶"], "weapon": "拳", "roles": ["輸出"], "hasSa": true, "src": "images/c_0271.png"}, {"id": 272, "name": "ES紫央", "zhName": "ES紫央", "jpName": "シオン(ES)", "ver": "3.11.0", "date": "2025/04/12", "style": "ES", "obtain": "夢見", "isBonus": false, "elements": ["雷"], "weapon": "刀", "roles": ["輔助"], "hasSa": true, "src": "images/c_0272.png"}, {"id": 274, "name": "AS薇列特", "zhName": "AS薇列特", "jpName": "ヴェレット(AS)", "ver": "3.11.10", "date": "2025/04/24", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["雷"], "weapon": "槌", "roles": ["輸出", "輔助"], "hasSa": true, "src": "images/c_0274.png"}, {"id": 275, "name": "ASAC杜伊", "zhName": "ASAC杜伊", "jpName": "赤套の炎使い(AS) (異時層デューイ(AS))", "ver": "3.11.20", "date": "2025/05/08", "style": "ASAC", "obtain": "夢見", "isBonus": false, "elements": ["火", "晶"], "weapon": "拳", "roles": ["輸出", "輔助"], "hasSa": true, "src": "images/c_0275.png"}, {"id": 276, "name": "AC拉克萊兒", "zhName": "AC拉克萊兒", "jpName": "義侠の猟人 (異時層ラクレア)", "ver": "3.11.30", "date": "2025/05/22", "style": "AC", "obtain": "夢見", "isBonus": false, "elements": ["地"], "weapon": "弓", "roles": ["輸出", "輔助"], "hasSa": true, "src": "images/c_0276.png"}, {"id": 277, "name": "莉娜里亞", "zhName": "莉娜里亞", "jpName": "リナリア", "ver": "3.12.0", "date": "2025/06/05", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["火"], "weapon": "劍", "roles": ["輸出", "輔助"], "hasSa": true, "src": "images/c_0277.png"}, {"id": 278, "name": "ASAC蘇賽特", "zhName": "ASAC蘇賽特", "jpName": "碧光の鎌使い(AS) (異時層シュゼット(AS))", "ver": "3.12.10", "date": "2025/06/19", "style": "ASAC", "obtain": "夢見", "isBonus": false, "elements": ["風"], "weapon": "斧", "roles": ["輸出", "輔助"], "hasSa": true, "src": "images/c_0278.png"}, {"id": 279, "name": "AC時雨", "zhName": "AC時雨", "jpName": "茜袖の旅商人 (異時層シグレ)", "ver": "3.12.20", "date": "2025/07/10", "style": "AC", "obtain": "夢見", "isBonus": false, "elements": ["地"], "weapon": "劍", "roles": ["輸出", "輔助"], "hasSa": true, "src": "images/c_0279.png"}, {"id": 281, "name": "AS雷文", "zhName": "AS雷文", "jpName": "レイヴン(AS)", "ver": "3.12.30", "date": "2025/07/24", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["地"], "weapon": "杖", "roles": ["輸出"], "hasSa": true, "src": "images/c_0281.png"}, {"id": 282, "name": "ASAC伊絲卡", "zhName": "ASAC伊絲卡", "jpName": "黒衣の刀使い(AS) (異時層イスカ(AS))", "ver": "3.12.40", "date": "2025/08/07", "style": "ASAC", "obtain": "夢見", "isBonus": false, "elements": ["地", "陰"], "weapon": "刀", "roles": ["輸出"], "hasSa": true, "src": "images/c_0282.png"}, {"id": 283, "name": "ES繆露絲", "zhName": "ES繆露絲", "jpName": "ミュルス(ES)", "ver": "3.12.50", "date": "2025/08/21", "style": "ES", "obtain": "夢見", "isBonus": false, "elements": ["水"], "weapon": "斧", "roles": ["輸出", "輔助"], "hasSa": true, "src": "images/c_0283.png"}, {"id": 284, "name": "瓦雷斯", "zhName": "瓦雷斯", "jpName": "蒼色の忠臣 (ヴァレス)", "ver": "3.12.60", "date": "2025/09/04", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["陰"], "weapon": "斧", "roles": ["輸出", "坦克"], "hasSa": true, "src": "images/c_0284.png"}, {"id": 285, "name": "妮娜", "zhName": "妮娜", "jpName": "ニナ", "ver": "3.12.70", "date": "2025/09/18", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["晶"], "weapon": "杖", "roles": ["輔助"], "hasSa": true, "src": "images/c_0285.png"}, {"id": 286, "name": "ASAC杜拿利斯", "zhName": "ASAC杜拿利斯", "jpName": "夢吟の詩人(AS) (異時層デュナリス(AS))", "ver": "3.12.80", "date": "2025/10/02", "style": "ASAC", "obtain": "夢見", "isBonus": false, "elements": ["水"], "weapon": "杖", "roles": ["輸出", "坦克"], "hasSa": true, "src": "images/c_0286.png"}, {"id": 287, "name": "米爾迪", "zhName": "米爾迪", "jpName": "ミルディ", "ver": "3.13.0", "date": "2025/10/16", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["晶"], "weapon": "杖", "roles": ["輔助"], "hasSa": true, "src": "images/c_0287.png"}, {"id": 288, "name": "克拉格霍恩", "zhName": "克拉格霍恩", "jpName": "クラグホーン", "ver": "3.13.10", "date": "2025/11/06", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["陰"], "weapon": "槍", "roles": ["輸出", "坦克"], "hasSa": true, "src": "images/c_0288.png"}, {"id": 289, "name": "ASAC普蕾米婭", "zhName": "ASAC普蕾米婭", "jpName": "銀織の雷使い(AS) (異時層プレメア(AS))", "ver": "3.13.20", "date": "2025/11/20", "style": "ASAC", "obtain": "夢見", "isBonus": false, "elements": ["水", "雷"], "weapon": "弓", "roles": ["輸出", "輔助"], "hasSa": true, "src": "images/c_0289.png"}, {"id": 290, "name": "薇爾丹塔", "zhName": "薇爾丹塔", "jpName": "ヴェルダンタ", "ver": "3.13.50", "date": "2025/12/04", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["水"], "weapon": "劍", "roles": ["輸出"], "hasSa": true, "src": "images/c_0290.png"}, {"id": 295, "name": "ASAC霧華", "zhName": "ASAC霧華", "jpName": "白磁の魔人(AS) (異時層ミュンファ(AS))", "ver": "3.13.60", "date": "2025/12/18", "style": "ASAC", "obtain": "夢見", "isBonus": false, "elements": ["地"], "weapon": "杖", "roles": ["輔助"], "hasSa": true, "src": "images/c_0295.png"}, {"id": 296, "name": "ES希斯梅娜", "zhName": "ES希斯梅娜", "jpName": "ヒスメナ(ES)", "ver": "3.13.60追加", "date": "2025/12/30", "style": "ES", "obtain": "夢見", "isBonus": false, "elements": ["火"], "weapon": "劍", "roles": ["輸出", "輔助"], "hasSa": true, "src": "images/c_0296.png"}, {"id": 297, "name": "AS塞利艾斯", "zhName": "AS塞利艾斯", "jpName": "セリエス(AS)", "ver": "3.13.70", "date": "2026/01/08", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["地"], "weapon": "弓", "roles": ["輸出"], "hasSa": true, "src": "images/c_0297.png"}, {"id": 298, "name": "美麗特", "zhName": "美麗特", "jpName": "メリト", "ver": "3.14.0", "date": "2026/01/22", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["火"], "weapon": "拳", "roles": ["輸出"], "hasSa": true, "src": "images/c_0298.png"}, {"id": 299, "name": "AS羅維娜", "zhName": "AS羅維娜", "jpName": "ラビナ(AS)", "ver": "3.14.10", "date": "2026/02/05", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["火", "風"], "weapon": "弓", "roles": ["輔助"], "hasSa": true, "src": "images/c_0299.png"}, {"id": 301, "name": "AC貓可可", "zhName": "AC貓可可", "jpName": "高踏の妖猫 (異時層ねここ)", "ver": "3.14.20", "date": "2026/02/19", "style": "AC", "obtain": "夢見", "isBonus": false, "elements": ["雷"], "weapon": "杖", "roles": ["輸出", "輔助"], "hasSa": true, "src": "images/c_0301.png"}, {"id": 302, "name": "ASAC杜娃", "zhName": "ASAC杜娃", "jpName": "紫装の槍使い(AS) (異時層トゥーヴァ(AS))", "ver": "3.14.30", "date": "2026/03/05", "style": "ASAC", "obtain": "夢見", "isBonus": false, "elements": ["地"], "weapon": "槍", "roles": ["輸出"], "hasSa": true, "src": "images/c_0302.png"}, {"id": 303, "name": "AC麥提", "zhName": "AC麥提", "jpName": "昏蝕の夢魔 (異時層マイティ)", "ver": "3.14.50", "date": "2026/03/19", "style": "AC", "obtain": "夢見", "isBonus": false, "elements": ["陰"], "weapon": "杖", "roles": ["輸出"], "hasSa": true, "src": "images/c_0303.png"}, {"id": 305, "name": "伊萊諾亞", "zhName": "伊萊諾亞", "jpName": "エレノア", "ver": "3.15.0", "date": "2026/04/12", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["晶"], "weapon": "劍", "roles": ["輸出", "輔助"], "hasSa": true, "src": "images/c_0305.png"}, {"id": 306, "name": "ES芙朗姆拉比絲", "zhName": "ES芙朗姆拉比絲", "jpName": "フラムラピス(ES)", "ver": "3.15.0", "date": "2026/04/12", "style": "ES", "obtain": "夢見", "isBonus": false, "elements": ["水"], "weapon": "劍", "roles": ["輸出", "輔助"], "hasSa": true, "src": "images/c_0306.png"}, {"id": 308, "name": "ASAC月華", "zhName": "ASAC月華", "jpName": "花咲の姫君(AS) (異時層ツキハ(AS))", "ver": "3.15.10", "date": "2026/04/23", "style": "ASAC", "obtain": "夢見", "isBonus": false, "elements": ["火"], "weapon": "槍", "roles": ["輔助", "坦克"], "hasSa": true, "src": "images/c_0308.png"}, {"id": 309, "name": "AS枯岐那沃", "zhName": "AS枯岐那沃", "jpName": "クチナワ(AS)", "ver": "3.15.10追加", "date": "2026/05/07", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["地"], "weapon": "杖", "roles": ["輸出", "輔助"], "hasSa": true, "src": "images/c_0309.png"}, {"id": 310, "name": "AS梅璐匹琵亞", "zhName": "AS梅璐匹琵亞", "jpName": "メルピピア(AS)", "ver": "3.15.20", "date": "2026/05/21", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["風"], "weapon": "劍", "roles": ["輔助"], "hasSa": true, "src": "images/c_0310.png"}, {"id": 311, "name": "赫沃珂", "zhName": "赫沃珂", "jpName": "ハヴォック", "ver": "3.15.50", "date": "2026/06/04", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["晶"], "weapon": "拳", "roles": ["輔助"], "hasSa": true, "src": "images/c_0311.png"}, {"id": 313, "name": "AS仙華", "zhName": "AS仙華", "jpName": "シェンファ(AS)", "ver": "3.15.60", "date": "2026/06/18", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["無"], "weapon": "杖", "roles": ["輸出", "輔助"], "hasSa": true, "src": "images/c_0313.png"}, {"id": 314, "name": "ASAC希斯梅娜", "zhName": "ASAC希斯梅娜", "jpName": "月華の令嬢(AS) (異時層ヒスメナ(AS))", "ver": "3.16.0", "date": "2026/07/09", "style": "ASAC", "obtain": "夢見", "isBonus": false, "elements": ["水"], "weapon": "劍", "roles": ["輸出", "輔助"], "hasSa": true, "src": "images/c_0314.png"}, {"id": 315, "name": "AS艾莉娜", "zhName": "AS艾莉娜", "jpName": "エリナ(AS)", "ver": "3.16.10", "date": "2026/07/23", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["陰"], "weapon": "杖", "roles": ["輔助", "補師"], "hasSa": true, "src": "images/c_0315.png"}, {"id": 316, "name": "泰奧多羅斯", "zhName": "泰奧多羅斯", "jpName": "テオドロス", "ver": "3.16.50", "date": "2026/08/06", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["地"], "weapon": "拳", "roles": ["輸出"], "hasSa": true, "src": "images/c_0316.png"}, {"id": 317, "name": "AC美露迪", "zhName": "AC美露迪", "jpName": "煌々の画人 (異時層メロディ)", "ver": "3.16.60", "date": "2026/08/20", "style": "AC", "obtain": "夢見", "isBonus": false, "elements": ["火", "水", "雷"], "weapon": "槍", "roles": ["輔助", "補師"], "hasSa": true, "src": "images/c_0317.png"}, {"id": 318, "name": "約露娜", "zhName": "約露娜", "jpName": "ヨルナ", "ver": "3.16.70", "date": "2026/09/03", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["陰"], "weapon": "斧", "roles": ["輸出"], "hasSa": true, "src": "images/c_0318.png"}, {"id": 319, "name": "AS潔爾法妮", "zhName": "AS潔爾法妮", "jpName": "ジルファニー(AS)", "ver": "3.17.0", "date": "2026/09/14", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["水", "晶"], "weapon": "劍", "roles": ["輸出", "坦克"], "hasSa": true, "src": "images/c_0319.png"}, {"id": 320, "name": "菈繆", "zhName": "菈繆", "jpName": "ラミュ", "ver": "3.17.0", "date": "2026/09/17", "style": "NS", "obtain": "夢見", "isBonus": true, "elements": ["地"], "weapon": "杖", "roles": ["輔助"], "hasSa": true, "src": "images/c_0320.png"}, {"id": 321, "name": "AS達爾尼思", "zhName": "AS達爾尼思", "jpName": "ダルニス(AS)", "ver": "3.17.10", "date": "2026/10/08", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["風"], "weapon": "弓", "roles": ["輸出", "輔助"], "hasSa": true, "src": "images/c_0321.png"}, {"id": 322, "name": "錫音姐", "zhName": "錫音姐", "jpName": "スズネー", "ver": "3.17.50", "date": "2026/10/22", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["陰"], "weapon": "杖", "roles": ["輔助"], "hasSa": true, "src": "images/c_0322.png"}, {"id": 323, "name": "ASAC皓月", "zhName": "ASAC皓月", "jpName": "銀朱の九尾(AS) (異時層ホオズキ(AS))", "ver": "3.17.60", "date": "2026/11/05", "style": "ASAC", "obtain": "夢見", "isBonus": false, "elements": ["火"], "weapon": "槍", "roles": ["輸出", "輔助"], "hasSa": true, "src": "images/c_0323.png"}, {"id": 324, "name": "AS茉莉", "zhName": "AS茉莉", "jpName": "マツリカ(AS)", "ver": "3.17.70", "date": "2026/11/19", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["水"], "weapon": "斧", "roles": ["輔助", "補師"], "hasSa": true, "src": "images/c_0324.png"}, {"id": 325, "name": "菈茲", "zhName": "菈茲", "jpName": "ラズ", "ver": "3.18.0", "date": "2026/12/03", "style": "NS", "obtain": "夢見", "isBonus": false, "elements": ["火"], "weapon": "杖", "roles": ["輸出"], "hasSa": true, "src": "images/c_0325.png"}, {"id": 329, "name": "AS莎薩卡", "zhName": "AS莎薩卡", "jpName": "サザンカ(AS)", "ver": "3.18.10", "date": "2026/12/17", "style": "AS", "obtain": "夢見", "isBonus": false, "elements": ["火"], "weapon": "斧", "roles": ["輔助", "補師"], "hasSa": true, "src": "images/c_0329.png"}, {"id": 330, "name": "ES奧爾蕾雅", "zhName": "ES奧爾蕾雅", "jpName": "オルレイア(ES)", "ver": "3.18.11", "date": "2026/12/27", "style": "ES", "obtain": "夢見", "isBonus": false, "elements": ["無"], "weapon": "斧", "roles": ["輸出", "輔助"], "hasSa": true, "src": ""}];
+// 本機存檔鍵名維持固定（不綁定 APP_VERSION，避免每次升版後讀到空存檔）
+const STORAGE_KEY = "ae_all_checkup";
 const FONT_FAMILY = '"Microsoft JhengHei", "Noto Sans TC", "PingFang TC", system-ui, sans-serif';
 const MAX_CANVAS_H = 14000;
 
@@ -378,6 +561,7 @@ let reverse = false;
 let editingId = null;
 let loadedFromShare = false;
 let toastTimer = null;
+let toastHideTimer = null;
 
 const cardEls = new Map();
 const imgCache = new Map();
@@ -390,14 +574,27 @@ function verNumKey(mv) {
 }
 function showToast(msg, isError = false) {
   const el = document.getElementById("toast");
-  el.textContent = msg;
-  el.style.color = isError ? "#b91c1c" : "#15803d";
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { el.textContent = ""; }, 3600);
+  clearTimeout(toastHideTimer);
+  el.textContent = msg;
+  el.classList.toggle("error", Boolean(isError));
+  el.classList.add("show");
+  toastTimer = setTimeout(() => {
+    el.classList.remove("show");
+    toastHideTimer = setTimeout(() => { el.textContent = ""; }, 200);
+  }, 3600);
 }
 
 function canHaveSa(item) {
   return Boolean(item && item.hasSa);
+}
+
+function isBonusAutoSa(item) {
+  return Boolean(item && (item.isBonus || item.obtain === "特典"));
+}
+
+function getDisplayObtain(item) {
+  return isBonusAutoSa(item) ? "特典" : (item ? item.obtain : "");
 }
 
 function normalizeStateForItem(item, rawState) {
@@ -407,10 +604,29 @@ function normalizeStateForItem(item, rawState) {
   return st;
 }
 
+function isPlainObject(v) {
+  return v !== null && typeof v === "object" && !Array.isArray(v);
+}
+
+function isValidVersionString(v) {
+  return typeof v === "string" && /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(v);
+}
+
+function normalizeNotes(rawNotes) {
+  const out = {};
+  if (!isPlainObject(rawNotes)) return out;
+  Object.entries(rawNotes).forEach(([id, val]) => {
+    if (typeof val !== "string") return;
+    const trimmed = val.trim();
+    if (trimmed) out[String(id)] = trimmed;
+  });
+  return out;
+}
+
 function normalizeStates(rawStates) {
   const out = {};
   let downgraded = 0;
-  if (!rawStates || typeof rawStates !== "object") return { states: out, downgraded };
+  if (!isPlainObject(rawStates)) return { states: out, downgraded };
   Object.entries(rawStates).forEach(([id, val]) => {
     const key = String(id);
     const num = Number(val);
@@ -468,7 +684,7 @@ function decodeShareToken(token) {
 
 function saveLocal() {
   if (loadedFromShare) return;
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 2, states, notes })); } catch {}
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: APP_VERSION, states, notes })); } catch {}
 }
 
 function loadInitialData() {
@@ -490,12 +706,12 @@ function loadInitialData() {
   }
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
+    if (raw !== null) {
       const parsed = JSON.parse(raw);
-      if (parsed && typeof parsed === "object") {
-        const normalized = normalizeStates(parsed.states || {});
+      if (isPlainObject(parsed) && isValidVersionString(parsed.version)) {
+        const normalized = normalizeStates(isPlainObject(parsed.states) ? parsed.states : {});
         states = normalized.states;
-        notes = parsed.notes || {};
+        notes = normalizeNotes(parsed.notes);
         if (normalized.downgraded > 0) {
           saveLocal();
           showToast(`已自動將 ${normalized.downgraded} 位尚無 SA 角色的原 SA 紀錄調整為「已持有」`);
@@ -540,7 +756,7 @@ function getFilteredItems() {
     if (fSa === "0" && it.hasSa) return false;
     if (fVer !== "all" && majorVer(it.ver) !== fVer) return false;
     if (q) {
-      const hay = `${it.name} ${it.zhName} ${it.jpName} ${it.ver} ${it.date} ${it.style} ${it.obtain} ${(it.elements || []).join("/")} ${it.weapon} ${notes[String(it.id)] || ""}`.toLowerCase();
+      const hay = `${it.name} ${it.zhName} ${it.jpName} ${it.ver} ${it.date} ${it.style} ${it.obtain} ${isBonusAutoSa(it) ? "特典" : ""} ${(it.elements || []).join("/")} ${it.weapon} ${(it.roles || []).join("/")} ${notes[String(it.id)] || ""}`.toLowerCase();
       if (!hay.includes(q)) return false;
     }
     return true;
@@ -587,19 +803,40 @@ function updateStatsBar() {
   addChip("#b45309", `SA ${stAll.sa}/${stAll.saTotal}`);
   addChip("#be123c", `目標 ${stAll.target}`);
   const filtered = getFilteredItems();
-  document.getElementById("footerInfo").textContent =
-    filtered.length === ITEMS.length ? `顯示全部 ${ITEMS.length} 位角色` : `目前篩選顯示 ${filtered.length} / ${ITEMS.length} 位角色`;
+  const countText = filtered.length === ITEMS.length
+    ? `顯示全部 ${ITEMS.length} 位角色`
+    : `目前篩選顯示 ${filtered.length} / ${ITEMS.length} 位角色`;
+  document.getElementById("footerInfo").textContent = `${countText}｜版本 ${APP_VERSION}`;
+  updateCollapseSummaries();
 }
 
 function initHeaderAndFilters() {
   const first = ITEMS[0];
   const last = ITEMS[ITEMS.length - 1];
   const untranslated = ITEMS.filter((it) => !it.zhName).length;
-  let sub = first && last
-    ? `Ver ${first.ver} – ${last.ver}　／　${first.date} – ${last.date}　／　共 ${ITEMS.length} 位`
-    : `共 ${ITEMS.length} 位`;
-  if (untranslated > 0) sub += `（${untranslated} 位暫顯示日文名）`;
-  document.getElementById("headerSub").textContent = sub;
+  const subParts = [];
+  if (first && last) {
+    subParts.push(`Ver ${first.ver} – ${last.ver}`);
+    subParts.push(`${first.date} – ${last.date}`);
+  }
+  let countPart = `共 ${ITEMS.length} 位`;
+  if (untranslated > 0) countPart += `（${untranslated} 位暫顯示日文名）`;
+  subParts.push(countPart);
+  const subEl = document.getElementById("headerSub");
+  subEl.innerHTML = "";
+  subParts.forEach((partText, idx) => {
+    if (idx > 0) {
+      const sep = document.createElement("span");
+      sep.className = "sub-sep";
+      sep.setAttribute("aria-hidden", "true");
+      sep.textContent = "　／　";
+      subEl.appendChild(sep);
+    }
+    const part = document.createElement("span");
+    part.className = "sub-part";
+    part.textContent = partText;
+    subEl.appendChild(part);
+  });
 
   const legend = document.getElementById("styleLegend");
   ["NS", "AS", "ES", "AC", "ASAC"].forEach((k) => {
@@ -661,13 +898,14 @@ function syncCardVisual(cell, item) {
   cell.classList.remove("st-0", "st-1", "st-2", "st-3", "has-note");
   cell.classList.add(`st-${st}`);
   cell.classList.toggle("no-sa", !canHaveSa(item));
+  cell.classList.toggle("is-bonus", isBonusAutoSa(item));
   if (note) cell.classList.add("has-note");
   cell.querySelector(".state-badge").textContent = STATE_META[st].short;
   cell.querySelector(".note-badge").textContent = note;
   const metaParts = [
     `${item.name}${item.jpName && item.jpName !== item.name ? " / " + item.jpName : ""}`,
     `Ver ${item.ver} (${item.date})`,
-    `${item.style}・${item.obtain}`,
+    `${item.style}・${getDisplayObtain(item)}`,
     item.elements && item.elements.length ? item.elements.join("/") : "",
     item.weapon,
     item.hasSa ? "可SA" : "無SA",
@@ -724,8 +962,13 @@ function createCardElement(item, verStart) {
 
 function handleCardClick(item, cell) {
   if (tool === "note") { openNoteModal(item.id); return; }
+  const isBonus = isBonusAutoSa(item);
   if (tool === "2" && !canHaveSa(item)) {
     showToast(`${item.name} 尚未開放 SA，無法設為星導覺醒`, true);
+    return;
+  }
+  if (tool === "3" && isBonus) {
+    showToast(`${item.name} 為特典角（取得即 SA），無法設為自選目標`, true);
     return;
   }
   if (!ensureLocalWriteable()) return;
@@ -733,14 +976,21 @@ function handleCardClick(item, cell) {
   const cur = normalizeStateForItem(item, states[key] || 0);
   let next;
   if (tool === "cycle") {
-    if (canHaveSa(item)) {
+    if (isBonus) {
+      next = (cur === 0 || cur === 1) ? 2 : 0;
+    } else if (canHaveSa(item)) {
       next = (cur + 1) % 4;
     } else {
       next = cur === 0 ? 1 : (cur === 1 ? 3 : 0);
     }
   } else {
-    const targetSt = Number(tool);
+    const rawTargetSt = Number(tool);
+    const autoUpgraded = isBonus && rawTargetSt === 1 && canHaveSa(item);
+    const targetSt = autoUpgraded ? 2 : rawTargetSt;
     next = cur === targetSt ? 0 : targetSt;
+    if (autoUpgraded && next === 2) {
+      showToast(`${item.name} 為特典角，已自動設為 SA`);
+    }
   }
   if (next === 0) delete states[key];
   else states[key] = next;
@@ -748,6 +998,55 @@ function handleCardClick(item, cell) {
   syncCardVisual(cell, item);
   updateStatsBar();
   if (document.getElementById("filterState").value !== "all") renderGrid();
+}
+
+function partitionOwnedAndTarget(entries) {
+  const owned = [];
+  const target = [];
+  entries.forEach((it) => {
+    const st = normalizeStateForItem(it, states[String(it.id)] || 0);
+    if (st === 1 || st === 2) owned.push(it);
+    else if (st === 3) target.push(it);
+  });
+  return { owned, target };
+}
+
+function renderSectionedContent(container, entries, sectionKind) {
+  if (viewMode === "grid") {
+    const grid = document.createElement("div");
+    grid.className = "grid";
+    entries.forEach((item, i) => {
+      const verStart = i % 6 > 0 && majorVer(item.ver) !== majorVer(entries[i - 1].ver);
+      grid.appendChild(createCardElement(item, verStart));
+    });
+    container.appendChild(grid);
+  } else {
+    const groups = new Map();
+    entries.forEach((it) => {
+      const k = majorVer(it.ver) || "其他";
+      if (!groups.has(k)) groups.set(k, []);
+      groups.get(k).push(it);
+    });
+    groups.forEach((groupEntries, verKey) => {
+      const row = document.createElement("section");
+      row.className = "ver-row";
+      const label = document.createElement("div");
+      label.className = "ver-label";
+      const st = computeStats(groupEntries);
+      const strong = document.createElement("strong");
+      strong.textContent = verKey === "其他" ? "其他" : `Ver ${verKey}`;
+      const cnt = document.createElement("span");
+      cnt.textContent = (sectionKind === "owned" || sectionKind === "target")
+        ? `${groupEntries.length} 位`
+        : `${st.ownedAll} / ${st.total} 位`;
+      label.append(strong, cnt);
+      const cells = document.createElement("div");
+      cells.className = "ver-cells";
+      groupEntries.forEach((it) => cells.appendChild(createCardElement(it, false)));
+      row.append(label, cells);
+      container.appendChild(row);
+    });
+  }
 }
 
 function renderGrid() {
@@ -763,38 +1062,51 @@ function renderGrid() {
     updateStatsBar();
     return;
   }
-  if (viewMode === "grid") {
-    const grid = document.createElement("div");
-    grid.className = "grid";
-    list.forEach((item, i) => {
-      const verStart = i % 6 > 0 && majorVer(item.ver) !== majorVer(list[i - 1].ver);
-      grid.appendChild(createCardElement(item, verStart));
+  const fState = document.getElementById("filterState").value;
+  if (fState === "owned_or_target") {
+    const { owned, target } = partitionOwnedAndTarget(list);
+    const sections = [];
+    if (owned.length) {
+      const stOwned = computeStats(owned);
+      sections.push({
+        kind: "owned",
+        title: "已持有（含 SA）",
+        color: "#15803d",
+        meta: `${owned.length} 位（SA ${stOwned.sa}/${stOwned.saTotal}）`,
+        entries: owned,
+      });
+    }
+    if (target.length) {
+      const stTarget = computeStats(target);
+      sections.push({
+        kind: "target",
+        title: "自選目標",
+        color: "#be123c",
+        meta: `${target.length} 位（可 SA ${stTarget.saTotal}）`,
+        entries: target,
+      });
+    }
+    sections.forEach((sec) => {
+      const wrap = document.createElement("section");
+      wrap.className = "group-section";
+      const heading = document.createElement("div");
+      heading.className = `group-heading ${sec.kind}`;
+      const sw = document.createElement("span");
+      sw.className = "group-swatch";
+      sw.style.background = sec.color;
+      const titleEl = document.createElement("span");
+      titleEl.textContent = sec.title;
+      const cntEl = document.createElement("span");
+      cntEl.className = "group-count";
+      cntEl.textContent = sec.meta;
+      heading.append(sw, titleEl, cntEl);
+      wrap.appendChild(heading);
+      renderSectionedContent(wrap, sec.entries, sec.kind);
+      root.appendChild(wrap);
     });
-    root.appendChild(grid);
   } else {
-    const groups = new Map();
-    list.forEach((it) => {
-      const k = majorVer(it.ver) || "其他";
-      if (!groups.has(k)) groups.set(k, []);
-      groups.get(k).push(it);
-    });
-    groups.forEach((entries, verKey) => {
-      const row = document.createElement("section");
-      row.className = "ver-row";
-      const label = document.createElement("div");
-      label.className = "ver-label";
-      const st = computeStats(entries);
-      const strong = document.createElement("strong");
-      strong.textContent = verKey === "其他" ? "其他" : `Ver ${verKey}`;
-      const cnt = document.createElement("span");
-      cnt.textContent = `${st.ownedAll} / ${st.total} 位`;
-      label.append(strong, cnt);
-      const cells = document.createElement("div");
-      cells.className = "ver-cells";
-      entries.forEach((it) => cells.appendChild(createCardElement(it, false)));
-      row.append(label, cells);
-      root.appendChild(row);
-    });
+    const secKind = (fState === "owned_any" || fState === "1" || fState === "2") ? "owned" : (fState === "3" ? "target" : "");
+    renderSectionedContent(root, list, secKind);
   }
   updateStatsBar();
 }
@@ -805,17 +1117,33 @@ function openNoteModal(id) {
   if (!item) return;
   editingId = key;
   document.getElementById("noteModalTitle").textContent = `編輯角色：${item.name}`;
+  const isBonus = isBonusAutoSa(item);
+  const bonusNote = isBonus ? "｜特典角（取得即 SA，不可設為目標）" : "";
   document.getElementById("noteModalMeta").textContent =
-    `${item.jpName}｜Ver ${item.ver} (${item.date})｜${item.style}・${item.obtain}｜${(item.elements || []).join("/") || "-"}・${item.weapon || "-"}｜${item.hasSa ? "已開放 SA" : "尚無 SA"}`;
+    `${item.jpName}｜Ver ${item.ver} (${item.date})｜${item.style}・${getDisplayObtain(item)}｜${(item.elements || []).join("/") || "-"}・${item.weapon || "-"}｜${item.hasSa ? "已開放 SA" : "尚無 SA"}${bonusNote}`;
   const stateSel = document.getElementById("noteStateSelect");
+  const ownedOpt = stateSel.querySelector('option[value="1"]');
   const saOpt = stateSel.querySelector('option[value="2"]');
+  const targetOpt = stateSel.querySelector('option[value="3"]');
   const saAllowed = canHaveSa(item);
+  if (ownedOpt) {
+    ownedOpt.disabled = isBonus;
+    ownedOpt.hidden = isBonus;
+    ownedOpt.textContent = isBonus ? "已持有（特典角取得即 SA）" : "已持有";
+  }
   if (saOpt) {
     saOpt.disabled = !saAllowed;
     saOpt.hidden = !saAllowed;
     saOpt.textContent = saAllowed ? "已覺醒（SA）" : "已覺醒（SA・尚未開放）";
   }
-  stateSel.value = String(normalizeStateForItem(item, states[key] || 0));
+  if (targetOpt) {
+    targetOpt.disabled = isBonus;
+    targetOpt.hidden = isBonus;
+    targetOpt.textContent = isBonus ? "自選目標（特典角不可選取）" : "自選目標";
+  }
+  const curSt = normalizeStateForItem(item, states[key] || 0);
+  const modalSt = isBonus ? (curSt === 1 ? 2 : (curSt === 3 ? 0 : curSt)) : curSt;
+  stateSel.value = String(modalSt);
   document.getElementById("noteInput").value = notes[key] || "";
   document.getElementById("noteModal").classList.add("open");
   document.getElementById("noteInput").focus();
@@ -830,7 +1158,16 @@ document.getElementById("btnNoteClear").addEventListener("click", () => { docume
 document.getElementById("btnNoteSave").addEventListener("click", () => {
   if (!editingId || !ensureLocalWriteable()) return;
   const item = ITEM_BY_ID.get(editingId);
-  const st = Number(document.getElementById("noteStateSelect").value);
+  let st = Number(document.getElementById("noteStateSelect").value);
+  if (isBonusAutoSa(item)) {
+    if (st === 3) {
+      showToast(`${item.name} 為特典角（取得即 SA），無法設為自選目標`, true);
+      return;
+    }
+    if (st === 1 && canHaveSa(item)) {
+      st = 2;
+    }
+  }
   if (st === 2 && !canHaveSa(item)) {
     showToast(`${item ? item.name : "此角色"} 尚未開放 SA，無法設為星導覺醒`, true);
     return;
@@ -857,24 +1194,73 @@ document.querySelectorAll("button[data-tool]").forEach((btn) => {
     btn.classList.add("active");
     tool = btn.dataset.tool;
     document.body.classList.toggle("tool-mode-sa", tool === "2");
+    document.body.classList.toggle("tool-mode-target", tool === "3");
   });
 });
 document.getElementById("chkDimUnowned").addEventListener("change", (e) => { document.body.classList.toggle("dim-unowned", e.target.checked); });
 document.getElementById("chkShowMeta").addEventListener("change", (e) => { document.body.classList.toggle("show-meta", e.target.checked); });
-["filterState", "filterObtain", "filterStyle", "filterElem", "filterWeapon", "filterSa", "filterVer"].forEach((id) => {
+const FILTER_SELECT_IDS = ["filterState", "filterObtain", "filterStyle", "filterElem", "filterWeapon", "filterSa", "filterVer"];
+
+function countActiveFilters() {
+  let n = 0;
+  FILTER_SELECT_IDS.forEach((id) => {
+    const el = document.getElementById(id);
+    if (el && !el.hidden && el.value !== "all") n++;
+  });
+  const qEl = document.getElementById("searchInput");
+  if (qEl && qEl.value.trim() !== "") n++;
+  return n;
+}
+
+function updateCollapseSummaries() {
+  const activeCount = countActiveFilters();
+  const filterSummary = document.getElementById("filterSummary");
+  const quickClear = document.getElementById("btnFilterQuickClear");
+  if (filterSummary) {
+    filterSummary.textContent = activeCount > 0 ? `（已套用 ${activeCount} 項）` : "";
+    filterSummary.classList.toggle("is-active", activeCount > 0);
+  }
+  if (quickClear) {
+    quickClear.hidden = activeCount === 0;
+  }
+  const viewSummary = document.getElementById("viewSummary");
+  if (viewSummary) {
+    const modeLabel = viewMode === "by_version" ? "依版本" : "格狀";
+    const orderLabel = reverse ? "新→舊" : "舊→新";
+    viewSummary.textContent = `：${modeLabel}・${orderLabel}`;
+  }
+}
+
+function bindMobileCollapse(containerId, toggleBtnId) {
+  const wrap = document.getElementById(containerId);
+  const btn = document.getElementById(toggleBtnId);
+  if (!wrap || !btn) return;
+  btn.addEventListener("click", () => {
+    const isOpen = wrap.classList.toggle("is-open");
+    btn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+  });
+}
+
+FILTER_SELECT_IDS.forEach((id) => {
   document.getElementById(id).addEventListener("change", renderGrid);
 });
 document.getElementById("searchInput").addEventListener("input", renderGrid);
 
 function resetFilters() {
-  ["filterState", "filterObtain", "filterStyle", "filterElem", "filterWeapon", "filterSa", "filterVer"].forEach((id) => {
+  FILTER_SELECT_IDS.forEach((id) => {
     document.getElementById(id).value = "all";
   });
   document.getElementById("searchInput").value = "";
 }
 document.getElementById("btnClearFilter").addEventListener("click", () => { resetFilters(); renderGrid(); });
+bindMobileCollapse("filterCollapsible", "btnToggleFilter");
+bindMobileCollapse("viewCollapsible", "btnToggleView");
+document.getElementById("btnFilterQuickClear").addEventListener("click", (e) => {
+  e.stopPropagation();
+  resetFilters();
+  renderGrid();
+});
 document.getElementById("btnQuickDream").addEventListener("click", () => { resetFilters(); document.getElementById("filterObtain").value = "夢見"; renderGrid(); });
-document.getElementById("btnQuickBox").addEventListener("click", () => { resetFilters(); document.getElementById("filterState").value = "owned_or_target"; renderGrid(); });
 document.getElementById("btnViewGrid").addEventListener("click", () => {
   viewMode = "grid";
   document.getElementById("btnViewGrid").classList.add("active");
@@ -895,15 +1281,26 @@ document.getElementById("btnOrder").addEventListener("click", (e) => {
 document.getElementById("btnMarkFilteredOwned").addEventListener("click", () => {
   const list = getFilteredItems();
   if (!list.length || !ensureLocalWriteable()) return;
-  if (!confirm(`確定將目前顯示的 ${list.length} 位角色設為「已持有」（保留既有 SA 狀態）嗎？`)) return;
+  const bonusInList = list.filter(isBonusAutoSa).length;
+  const confirmMsg = bonusInList > 0
+    ? `確定將目前顯示的 ${list.length} 位角色設為「已持有」（保留既有 SA；含 ${bonusInList} 位特典角自動設為 SA）嗎？`
+    : `確定將目前顯示的 ${list.length} 位角色設為「已持有」（保留既有 SA 狀態）嗎？`;
+  if (!confirm(confirmMsg)) return;
+  let bonusMarked = 0;
   list.forEach((it) => {
     const k = String(it.id);
+    if (isBonusAutoSa(it) && canHaveSa(it)) {
+      states[k] = 2;
+      bonusMarked++;
+      return;
+    }
     const cur = normalizeStateForItem(it, states[k] || 0);
     if (!(cur === 2 && canHaveSa(it))) states[k] = 1;
   });
   saveLocal();
   renderGrid();
-  showToast(`已批次標記 ${list.length} 位角色`);
+  const extra = bonusMarked > 0 ? `（含 ${bonusMarked} 位特典角設為 SA）` : "";
+  showToast(`已批次標記 ${list.length} 位角色${extra}`);
 });
 document.getElementById("btnReset").addEventListener("click", () => {
   if (!ensureLocalWriteable()) return;
@@ -947,14 +1344,16 @@ document.getElementById("btnShare").addEventListener("click", async () => {
   const token = encodeShareToken();
   const baseUrl = window.location.href.split("#")[0];
   const shareUrl = `${baseUrl}#s2=${token}`;
-  history.replaceState(null, "", `#s2=${token}`);
-  loadedFromShare = false;
-  try { await navigator.clipboard.writeText(shareUrl); showToast(`已複製分享連結（長度 ${shareUrl.length} 字元）`); }
-  catch { prompt("請手動複製下方分享連結：", shareUrl); }
+  try {
+    await navigator.clipboard.writeText(shareUrl);
+    showToast(`已複製分享連結（長度 ${shareUrl.length} 字元）`);
+  } catch {
+    prompt("請手動複製下方分享連結：", shareUrl);
+  }
 });
 
 document.getElementById("btnExportJson").addEventListener("click", () => {
-  const payload = { version: 2, exportedAt: new Date().toISOString(), states, notes };
+  const payload = { version: APP_VERSION, exportedAt: new Date().toISOString(), states, notes };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
   downloadBlob(blob, `${SITE_TITLE}存檔.json`);
   showToast("已匯出 JSON 備份檔");
@@ -967,10 +1366,12 @@ document.getElementById("fileImport").addEventListener("change", (e) => {
   reader.onload = () => {
     try {
       const data = JSON.parse(String(reader.result));
-      if (!data || typeof data.states !== "object") throw new Error("format");
-      const normalized = normalizeStates(data.states || {});
+      if (!isPlainObject(data) || !isPlainObject(data.states)) throw new Error("format");
+      if (!isValidVersionString(data.version)) throw new Error("version");
+      if (data.notes !== undefined && !isPlainObject(data.notes)) throw new Error("format");
+      const normalized = normalizeStates(data.states);
       states = normalized.states;
-      notes = data.notes || {};
+      notes = normalizeNotes(data.notes);
       loadedFromShare = false;
       history.replaceState(null, "", window.location.pathname + window.location.search);
       saveLocal(); renderGrid();
@@ -979,7 +1380,13 @@ document.getElementById("fileImport").addEventListener("change", (e) => {
       } else {
         showToast("已成功匯入 JSON 存檔");
       }
-    } catch { showToast("JSON 格式錯誤，無法匯入", true); }
+    } catch (err) {
+      if (err && err.message === "version") {
+        showToast("JSON 版本格式不符，僅支援新版存檔（如 1.0.0）", true);
+      } else {
+        showToast("JSON 格式錯誤，無法匯入", true);
+      }
+    }
   };
   reader.readAsText(file, "utf-8");
   e.target.value = "";
@@ -990,6 +1397,7 @@ const C_PAD_X = 24, C_PAD_TOP = 24, C_PAD_BOTTOM = 24, C_HEADER_H = 100;
 const C_THUMB_W = 159, C_THUMB_H = 162, C_STRIPE_H = 5;
 const C_CELL_W = 180, C_CELL_H = 234, C_GAP_X = 12, C_GAP_Y = 22;
 const C_VER_LABEL_W = 116, C_VER_LABEL_GAP = 16, C_ROW_PAD_Y = 12;
+const C_SEC_HEADER_H = 44, C_SEC_GAP_Y = 24;
 
 function loadImage(src) {
   if (!src) return Promise.resolve(null);
@@ -1032,20 +1440,25 @@ function fitFontSize(ctx, text, maxW, startPx, minPx, weight = "700") {
   return minPx;
 }
 
-function drawCanvasHeader(ctx, canvasW, entries, partLabel) {
+function drawCanvasHeader(ctx, canvasW, entries, partLabel, groupKind = "") {
   const orderText = reverse ? "新 → 舊" : "舊 → 新";
-  const first = entries[0];
-  const last = entries[entries.length - 1];
+  const first = entries[0] || {};
+  const last = entries[entries.length - 1] || {};
   const titleText = partLabel ? `${SITE_TITLE}（${partLabel}）` : SITE_TITLE;
   const st = computeStats(entries);
   const hasAnyMark = st.ownedAll > 0 || st.target > 0;
-  const countWord = partLabel ? `本張 ${entries.length} 位` : `共 ${entries.length} 位`;
+  const isPaged = /\d+\/\d+/.test(partLabel || "");
+  const countWord = isPaged ? `本張 ${entries.length} 位` : `共 ${entries.length} 位`;
   let subText = `Ver ${first.ver || "-"} – ${last.ver || "-"}　／　${countWord}（${orderText}）`;
-  if (hasAnyMark) subText += `　／　持有 ${st.ownedAll}（SA ${st.sa}/${st.saTotal}）・目標 ${st.target}・未持有 ${st.unowned + st.target}`;
-
-  ctx.textAlign = "left"; ctx.textBaseline = "top";
-  ctx.fillStyle = "#111111"; ctx.font = `700 32px ${FONT_FAMILY}`;
-  ctx.fillText(titleText, C_PAD_X, C_PAD_TOP);
+  if (groupKind === "owned") {
+    subText += `　／　已持有 ${st.ownedAll}（SA ${st.sa}/${st.saTotal}）`;
+  } else if (groupKind === "target") {
+    subText += `　／　自選目標 ${st.target}（可 SA ${st.saTotal}）`;
+  } else if (groupKind === "owned_and_target") {
+    subText += `　／　持有 ${st.ownedAll}（SA ${st.sa}/${st.saTotal}）・目標 ${st.target}`;
+  } else if (hasAnyMark) {
+    subText += `　／　持有 ${st.ownedAll}（SA ${st.sa}/${st.saTotal}）・目標 ${st.target}・未持有 ${st.unowned + st.target}`;
+  }
 
   ctx.font = `700 16px ${FONT_FAMILY}`; ctx.textBaseline = "middle";
   let lx = canvasW - C_PAD_X;
@@ -1057,11 +1470,71 @@ function drawCanvasHeader(ctx, canvasW, entries, partLabel) {
     lx -= 16;
   }
 
+  const maxTitleW = Math.max(200, lx - C_PAD_X - 4);
+  const titleSize = fitFontSize(ctx, titleText, maxTitleW, 32, 20, "700");
+  ctx.textAlign = "left"; ctx.textBaseline = "top";
+  ctx.fillStyle = "#111111"; ctx.font = `700 ${titleSize}px ${FONT_FAMILY}`;
+  ctx.fillText(titleText, C_PAD_X, C_PAD_TOP + Math.round((32 - titleSize) * 0.4));
+
   ctx.textBaseline = "top";
   const subSize = fitFontSize(ctx, subText, canvasW - C_PAD_X * 2, 17, 13, "700");
   ctx.font = `700 ${subSize}px ${FONT_FAMILY}`; ctx.fillStyle = "#27272a";
   ctx.fillText(subText, C_PAD_X, C_PAD_TOP + 46);
   ctx.fillStyle = "#18181b"; ctx.fillRect(C_PAD_X, C_PAD_TOP + 82, canvasW - C_PAD_X * 2, 2);
+}
+
+function drawCanvasSectionHeader(ctx, canvasW, sy, sec) {
+  const sq = 13;
+  const color = sec.kind === "owned" ? "#15803d" : "#be123c";
+  ctx.fillStyle = color;
+  ctx.fillRect(C_PAD_X, sy + 7, sq, sq);
+  ctx.textAlign = "left"; ctx.textBaseline = "middle";
+  ctx.fillStyle = "#111111"; ctx.font = `700 20px ${FONT_FAMILY}`;
+  const titleX = C_PAD_X + sq + 8;
+  ctx.fillText(sec.title, titleX, sy + 13.5);
+  const titleW = ctx.measureText(sec.title).width;
+  ctx.fillStyle = "#52525b"; ctx.font = `700 15px ${FONT_FAMILY}`;
+  ctx.fillText(sec.meta, titleX + titleW + 10, sy + 14);
+  ctx.fillStyle = color;
+  ctx.fillRect(C_PAD_X, sy + 30, canvasW - C_PAD_X * 2, 2);
+}
+
+function groupByMajorVer(entries) {
+  const groups = new Map();
+  entries.forEach((it) => {
+    const k = majorVer(it.ver) || "其他";
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k).push(it);
+  });
+  return groups;
+}
+
+function buildOwnedTargetSections(entries) {
+  const { owned, target } = partitionOwnedAndTarget(entries);
+  const sections = [];
+  if (owned.length) {
+    const stOwned = computeStats(owned);
+    sections.push({
+      kind: "owned",
+      label: "已持有",
+      title: "已持有（含 SA）",
+      fileTag: "_已持有",
+      meta: `${owned.length} 位（SA ${stOwned.sa}/${stOwned.saTotal}）`,
+      entries: owned,
+    });
+  }
+  if (target.length) {
+    const stTarget = computeStats(target);
+    sections.push({
+      kind: "target",
+      label: "目標",
+      title: "自選目標",
+      fileTag: "_目標",
+      meta: `${target.length} 位（可 SA ${stTarget.saTotal}）`,
+      entries: target,
+    });
+  }
+  return sections;
 }
 
 function drawCanvasCell(ctx, sx, sy, item, img, verStart, opts) {
@@ -1143,7 +1616,7 @@ function drawCanvasCell(ctx, sx, sy, item, img, verStart, opts) {
   ctx.fillText(verText, cx, textTop + 39);
 }
 
-async function buildGridCanvas(entries, partLabel, colCount, opts) {
+async function buildGridCanvas(entries, partLabel, colCount, opts, groupKind = "") {
   const actualCols = Math.min(colCount, entries.length);
   const rows = Math.ceil(entries.length / actualCols);
   const contentW = actualCols * C_CELL_W + (actualCols - 1) * C_GAP_X;
@@ -1160,7 +1633,7 @@ async function buildGridCanvas(entries, partLabel, colCount, opts) {
   ctx.scale(opts.scale, opts.scale);
   ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
   ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, canvasW, canvasH);
-  drawCanvasHeader(ctx, canvasW, entries, partLabel);
+  drawCanvasHeader(ctx, canvasW, entries, partLabel, groupKind);
 
   const imgs = await Promise.all(entries.map((it) => loadImage(it.src)));
   entries.forEach((item, i) => {
@@ -1174,13 +1647,81 @@ async function buildGridCanvas(entries, partLabel, colCount, opts) {
   return canvas;
 }
 
-async function buildByVersionCanvas(entries, opts) {
-  const groups = new Map();
-  entries.forEach((it) => {
-    const k = majorVer(it.ver) || "其他";
-    if (!groups.has(k)) groups.set(k, []);
-    groups.get(k).push(it);
+async function buildSectionedGridCanvas(sections, colCount, opts) {
+  const allEntries = sections.flatMap((s) => s.entries);
+  const maxLen = Math.max(...sections.map((s) => s.entries.length));
+  const actualCols = Math.min(colCount, maxLen);
+  const contentW = actualCols * C_CELL_W + (actualCols - 1) * C_GAP_X;
+  const canvasW = Math.max(contentW + C_PAD_X * 2, 760);
+  const gridOffsetX = C_PAD_X + Math.floor((canvasW - C_PAD_X * 2 - contentW) / 2);
+
+  let totalSecH = 0;
+  sections.forEach((sec, idx) => {
+    const rows = Math.ceil(sec.entries.length / actualCols);
+    totalSecH += C_SEC_HEADER_H + rows * C_CELL_H + Math.max(0, rows - 1) * C_GAP_Y;
+    if (idx > 0) totalSecH += C_SEC_GAP_Y;
   });
+  const startY = C_PAD_TOP + C_HEADER_H;
+  const endRuleY = startY + totalSecH + 14;
+  const canvasH = endRuleY + C_PAD_BOTTOM;
+
+  const canvas = document.createElement("canvas");
+  canvas.width = canvasW * opts.scale; canvas.height = canvasH * opts.scale;
+  const ctx = canvas.getContext("2d");
+  ctx.scale(opts.scale, opts.scale);
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
+  ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, canvasW, canvasH);
+  drawCanvasHeader(ctx, canvasW, allEntries, "持有＋目標", "owned_and_target");
+
+  const imgMap = new Map();
+  const imgs = await Promise.all(allEntries.map((it) => loadImage(it.src)));
+  allEntries.forEach((it, idx) => imgMap.set(String(it.id), imgs[idx]));
+
+  let curY = startY;
+  sections.forEach((sec, sIdx) => {
+    if (sIdx > 0) curY += C_SEC_GAP_Y;
+    drawCanvasSectionHeader(ctx, canvasW, curY, sec);
+    curY += C_SEC_HEADER_H;
+    sec.entries.forEach((item, i) => {
+      const r = Math.floor(i / actualCols), c = i % actualCols;
+      const sx = gridOffsetX + c * (C_CELL_W + C_GAP_X);
+      const sy = curY + r * (C_CELL_H + C_GAP_Y);
+      const verStart = c > 0 && majorVer(item.ver) !== majorVer(sec.entries[i - 1].ver);
+      drawCanvasCell(ctx, sx, sy, item, imgMap.get(String(item.id)), verStart, opts);
+    });
+    const rows = Math.ceil(sec.entries.length / actualCols);
+    curY += rows * C_CELL_H + Math.max(0, rows - 1) * C_GAP_Y;
+  });
+  ctx.fillStyle = "#e4e4e7"; ctx.fillRect(C_PAD_X, endRuleY, canvasW - C_PAD_X * 2, 1);
+  return canvas;
+}
+
+function drawVersionGroupsBlock(ctx, startY, canvasW, groups, imgMap, opts, groupKind) {
+  const bandH = C_CELL_H + C_ROW_PAD_Y * 2;
+  let rowIdx = 0;
+  for (const [verKey, group] of groups.entries()) {
+    const bandY = startY + rowIdx * bandH, midY = bandY + bandH / 2;
+    if (rowIdx > 0) { ctx.fillStyle = "#e4e4e7"; ctx.fillRect(C_PAD_X, bandY, canvasW - C_PAD_X * 2, 1); }
+    const labelCx = C_PAD_X + (C_VER_LABEL_W - 8) / 2;
+    const st = computeStats(group);
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillStyle = "#111111"; ctx.font = `700 22px ${FONT_FAMILY}`;
+    ctx.fillText(verKey === "其他" ? "其他" : `Ver ${verKey}`, labelCx, midY - 12);
+    ctx.fillStyle = "#52525b"; ctx.font = `700 15px ${FONT_FAMILY}`;
+    const countLabel = (groupKind === "owned" || groupKind === "target") ? `${group.length} 位` : `${st.ownedAll}/${st.total} 位`;
+    ctx.fillText(countLabel, labelCx, midY + 14);
+    ctx.fillStyle = "#e4e4e7"; ctx.fillRect(C_PAD_X + C_VER_LABEL_W, bandY + C_ROW_PAD_Y, 1, C_CELL_H);
+    group.forEach((item, c) => {
+      const sx = C_PAD_X + C_VER_LABEL_W + C_VER_LABEL_GAP + c * (C_CELL_W + C_GAP_X);
+      drawCanvasCell(ctx, sx, bandY + C_ROW_PAD_Y, item, imgMap.get(String(item.id)), false, opts);
+    });
+    rowIdx++;
+  }
+  return startY + groups.size * bandH;
+}
+
+async function buildByVersionCanvas(entries, opts, partLabel = "", groupKind = "") {
+  const groups = groupByMajorVer(entries);
   const maxCols = Math.max(...[...groups.values()].map((g) => g.length));
   const contentW = C_VER_LABEL_W + C_VER_LABEL_GAP + maxCols * C_CELL_W + (maxCols - 1) * C_GAP_X;
   const bandH = C_CELL_H + C_ROW_PAD_Y * 2;
@@ -1195,28 +1736,52 @@ async function buildByVersionCanvas(entries, opts) {
   ctx.scale(opts.scale, opts.scale);
   ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
   ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, canvasW, canvasH);
-  drawCanvasHeader(ctx, canvasW, entries, "");
+  drawCanvasHeader(ctx, canvasW, entries, partLabel, groupKind);
 
+  const imgMap = new Map();
   const imgs = await Promise.all(entries.map((it) => loadImage(it.src)));
-  let imgIdx = 0, rowIdx = 0;
-  for (const [verKey, group] of groups.entries()) {
-    const bandY = startY + rowIdx * bandH, midY = bandY + bandH / 2;
-    if (rowIdx > 0) { ctx.fillStyle = "#e4e4e7"; ctx.fillRect(C_PAD_X, bandY, canvasW - C_PAD_X * 2, 1); }
-    const labelCx = C_PAD_X + (C_VER_LABEL_W - 8) / 2;
-    const st = computeStats(group);
-    ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.fillStyle = "#111111"; ctx.font = `700 22px ${FONT_FAMILY}`;
-    ctx.fillText(verKey === "其他" ? "其他" : `Ver ${verKey}`, labelCx, midY - 12);
-    ctx.fillStyle = "#52525b"; ctx.font = `700 15px ${FONT_FAMILY}`;
-    ctx.fillText(`${st.ownedAll}/${st.total} 位`, labelCx, midY + 14);
-    ctx.fillStyle = "#e4e4e7"; ctx.fillRect(C_PAD_X + C_VER_LABEL_W, bandY + C_ROW_PAD_Y, 1, C_CELL_H);
-    group.forEach((item, c) => {
-      const sx = C_PAD_X + C_VER_LABEL_W + C_VER_LABEL_GAP + c * (C_CELL_W + C_GAP_X);
-      drawCanvasCell(ctx, sx, bandY + C_ROW_PAD_Y, item, imgs[imgIdx++], false, opts);
-    });
-    rowIdx++;
-  }
-  ctx.fillStyle = "#e4e4e7"; ctx.fillRect(C_PAD_X, startY + contentH, canvasW - C_PAD_X * 2, 1);
+  entries.forEach((it, idx) => imgMap.set(String(it.id), imgs[idx]));
+
+  const endY = drawVersionGroupsBlock(ctx, startY, canvasW, groups, imgMap, opts, groupKind);
+  ctx.fillStyle = "#e4e4e7"; ctx.fillRect(C_PAD_X, endY, canvasW - C_PAD_X * 2, 1);
+  return canvas;
+}
+
+async function buildSectionedByVersionCanvas(sections, opts) {
+  const allEntries = sections.flatMap((s) => s.entries);
+  const secData = sections.map((sec) => ({ sec, groups: groupByMajorVer(sec.entries) }));
+  const maxCols = Math.max(...secData.flatMap((sd) => [...sd.groups.values()].map((g) => g.length)));
+  const contentW = C_VER_LABEL_W + C_VER_LABEL_GAP + maxCols * C_CELL_W + (maxCols - 1) * C_GAP_X;
+  const bandH = C_CELL_H + C_ROW_PAD_Y * 2;
+  let totalSecH = 0;
+  secData.forEach(({ groups }, idx) => {
+    totalSecH += C_SEC_HEADER_H + groups.size * bandH;
+    if (idx > 0) totalSecH += C_SEC_GAP_Y;
+  });
+  const canvasW = Math.max(C_PAD_X * 2 + contentW, 820);
+  const startY = C_PAD_TOP + C_HEADER_H;
+  const canvasH = startY + totalSecH + C_PAD_BOTTOM;
+
+  const canvas = document.createElement("canvas");
+  canvas.width = canvasW * opts.scale; canvas.height = canvasH * opts.scale;
+  const ctx = canvas.getContext("2d");
+  ctx.scale(opts.scale, opts.scale);
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
+  ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, canvasW, canvasH);
+  drawCanvasHeader(ctx, canvasW, allEntries, "持有＋目標", "owned_and_target");
+
+  const imgMap = new Map();
+  const imgs = await Promise.all(allEntries.map((it) => loadImage(it.src)));
+  allEntries.forEach((it, idx) => imgMap.set(String(it.id), imgs[idx]));
+
+  let curY = startY;
+  secData.forEach(({ sec, groups }, sIdx) => {
+    if (sIdx > 0) curY += C_SEC_GAP_Y;
+    drawCanvasSectionHeader(ctx, canvasW, curY, sec);
+    curY += C_SEC_HEADER_H;
+    curY = drawVersionGroupsBlock(ctx, curY, canvasW, groups, imgMap, opts, sec.kind);
+  });
+  ctx.fillStyle = "#e4e4e7"; ctx.fillRect(C_PAD_X, curY, canvasW - C_PAD_X * 2, 1);
   return canvas;
 }
 
@@ -1228,18 +1793,141 @@ function downloadBlob(blob, filename) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+function getExportContext() {
+  const scope = document.getElementById("expScope").value;
+  const fState = document.getElementById("filterState").value;
+  const baseAll = reverse ? [...ITEMS].reverse() : [...ITEMS];
+  const splitMode = document.getElementById("expOwnedTargetMode").value;
+
+  if (scope === "owned_or_target") {
+    const entries = baseAll.filter((it) => normalizeStateForItem(it, states[String(it.id)] || 0) !== 0);
+    return { entries, isOwnedTarget: true, splitMode, groupKind: "owned_and_target", groupLabel: "", fileTag: "" };
+  }
+  if (scope === "owned_any") {
+    const entries = baseAll.filter((it) => {
+      const st = normalizeStateForItem(it, states[String(it.id)] || 0);
+      return st === 1 || st === 2;
+    });
+    return { entries, isOwnedTarget: false, splitMode: "mixed", groupKind: "owned", groupLabel: "已持有", fileTag: "_已持有" };
+  }
+  if (scope === "target") {
+    const entries = baseAll.filter((it) => normalizeStateForItem(it, states[String(it.id)] || 0) === 3);
+    return { entries, isOwnedTarget: false, splitMode: "mixed", groupKind: "target", groupLabel: "目標", fileTag: "_目標" };
+  }
+  if (scope === "all") {
+    return { entries: baseAll, isOwnedTarget: false, splitMode: "mixed", groupKind: "", groupLabel: "", fileTag: "" };
+  }
+  const entries = getFilteredItems();
+  if (fState === "owned_or_target") {
+    return { entries, isOwnedTarget: true, splitMode, groupKind: "owned_and_target", groupLabel: "", fileTag: "" };
+  }
+  if (fState === "owned_any") {
+    return { entries, isOwnedTarget: false, splitMode: "mixed", groupKind: "owned", groupLabel: "已持有", fileTag: "_已持有" };
+  }
+  if (fState === "1") {
+    return { entries, isOwnedTarget: false, splitMode: "mixed", groupKind: "owned", groupLabel: "已持有（未 SA）", fileTag: "_已持有未SA" };
+  }
+  if (fState === "2") {
+    return { entries, isOwnedTarget: false, splitMode: "mixed", groupKind: "owned", groupLabel: "SA", fileTag: "_SA" };
+  }
+  if (fState === "3") {
+    return { entries, isOwnedTarget: false, splitMode: "mixed", groupKind: "target", groupLabel: "目標", fileTag: "_目標" };
+  }
+  return { entries, isOwnedTarget: false, splitMode: "mixed", groupKind: "", groupLabel: "", fileTag: "" };
+}
+
+function layoutColsFromId(layout) {
+  if (layout === "split6" || layout === "grid6") return 6;
+  if (layout === "split10" || layout === "grid10") return 10;
+  if (layout === "grid12") return 12;
+  return 0;
+}
+
 function updateExportEstimate() {
   const layout = document.getElementById("expLayout").value;
-  const scope = document.getElementById("expScope").value;
   const scale = Number(document.getElementById("expScale").value);
-  const count = scope === "all" ? ITEMS.length : getFilteredItems().length;
+  const ctxInfo = getExportContext();
+  document.getElementById("expSplitRow").hidden = !ctxInfo.isOwnedTarget;
   const warnEl = document.getElementById("expEstimate");
+  const count = ctxInfo.entries.length;
   if (!count) { warnEl.textContent = "目前範圍內沒有角色可匯出。"; return; }
+
+  if (ctxInfo.isOwnedTarget && ctxInfo.splitMode === "separate_files") {
+    const sections = buildOwnedTargetSections(ctxInfo.entries);
+    if (layout === "split6" || layout === "split10") {
+      const chunkSize = layout === "split6" ? 30 : 50;
+      const parts = sections.map((s) => `${s.label} ${Math.ceil(s.entries.length / chunkSize)} 張（${s.entries.length} 位）`);
+      const totalImgs = sections.reduce((sum, s) => sum + Math.ceil(s.entries.length / chunkSize), 0);
+      warnEl.textContent = `預估分開輸出 ${totalImgs} 張 PNG：${parts.join("；")}。`;
+    } else if (layout === "by_version") {
+      const maxH = Math.max(...sections.map((s) => {
+        const gCnt = groupByMajorVer(s.entries).size;
+        return (C_PAD_TOP + C_HEADER_H + gCnt * (C_CELL_H + C_ROW_PAD_Y * 2) + C_PAD_BOTTOM) * scale;
+      }));
+      const parts = sections.map((s) => `${s.label} ${s.entries.length} 位`);
+      warnEl.textContent = maxH > MAX_CANVAS_H
+        ? `注意：單張最大高度約 ${maxH}px，超過瀏覽器安全上限，建議改用「1×」或「自動分頁」。`
+        : `預估分開輸出 ${sections.length} 張 PNG（${parts.join("；")}，最大高度約 ${maxH}px）。`;
+    } else {
+      const cols = layoutColsFromId(layout);
+      const maxH = Math.max(...sections.map((s) => {
+        const rows = Math.ceil(s.entries.length / Math.min(cols, s.entries.length));
+        return (C_PAD_TOP + C_HEADER_H + rows * C_CELL_H + Math.max(0, rows - 1) * C_GAP_Y + 38) * scale;
+      }));
+      const parts = sections.map((s) => `${s.label} ${s.entries.length} 位`);
+      warnEl.textContent = maxH > MAX_CANVAS_H
+        ? `注意：單張最大高度約 ${maxH}px，超過瀏覽器安全上限，請改用「自動分頁」或切換 1× 倍率。`
+        : `預估分開輸出 ${sections.length} 張 PNG（${parts.join("；")}，最大高度約 ${maxH}px）。`;
+    }
+    return;
+  }
+
+  if (ctxInfo.isOwnedTarget && ctxInfo.splitMode === "same_image") {
+    const sections = buildOwnedTargetSections(ctxInfo.entries);
+    if (sections.length === 1) {
+      const only = sections[0];
+      const estH = layout === "by_version"
+        ? (C_PAD_TOP + C_HEADER_H + groupByMajorVer(only.entries).size * (C_CELL_H + C_ROW_PAD_Y * 2) + C_PAD_BOTTOM) * scale
+        : (() => {
+            const cols = layoutColsFromId(layout);
+            const rows = Math.ceil(only.entries.length / Math.min(cols, only.entries.length));
+            return (C_PAD_TOP + C_HEADER_H + rows * C_CELL_H + Math.max(0, rows - 1) * C_GAP_Y + 38) * scale;
+          })();
+      warnEl.textContent = estH > MAX_CANVAS_H
+        ? `注意：單張高度約 ${estH}px，超過瀏覽器安全上限，建議改用「分開成不同 PNG」或切換 1×。`
+        : `僅含${only.label} ${only.entries.length} 位，預估輸出 1 張 PNG（高度約 ${estH}px）。`;
+      return;
+    }
+    let estH = 0;
+    if (layout === "by_version") {
+      let bodyH = 0;
+      sections.forEach((s, i) => {
+        bodyH += C_SEC_HEADER_H + groupByMajorVer(s.entries).size * (C_CELL_H + C_ROW_PAD_Y * 2);
+        if (i > 0) bodyH += C_SEC_GAP_Y;
+      });
+      estH = (C_PAD_TOP + C_HEADER_H + bodyH + C_PAD_BOTTOM) * scale;
+    } else {
+      const cols = layoutColsFromId(layout);
+      const actualCols = Math.min(cols, Math.max(...sections.map((s) => s.entries.length)));
+      let bodyH = 0;
+      sections.forEach((s, i) => {
+        const rows = Math.ceil(s.entries.length / actualCols);
+        bodyH += C_SEC_HEADER_H + rows * C_CELL_H + Math.max(0, rows - 1) * C_GAP_Y;
+        if (i > 0) bodyH += C_SEC_GAP_Y;
+      });
+      estH = (C_PAD_TOP + C_HEADER_H + bodyH + 38) * scale;
+    }
+    const parts = sections.map((s) => `${s.label} ${s.entries.length} 位`);
+    warnEl.textContent = estH > MAX_CANVAS_H
+      ? `注意：分段合併後高度約 ${estH}px，超過瀏覽器安全上限，建議改用「分開成不同 PNG」或切換 1× 倍率。`
+      : `預估輸出 1 張上下分段 PNG（${parts.join("；")}，高度約 ${estH}px）。`;
+    return;
+  }
+
   if (layout === "split6") warnEl.textContent = `預估輸出 ${Math.ceil(count / 30)} 張 PNG（每張最多 30 位）。`;
   else if (layout === "split10") warnEl.textContent = `預估輸出 ${Math.ceil(count / 50)} 張 PNG（每張最多 50 位）。`;
   else if (layout === "by_version") {
-    const entries = scope === "all" ? ITEMS : getFilteredItems();
-    const groups = new Set(entries.map((it) => majorVer(it.ver) || "其他")).size;
+    const groups = groupByMajorVer(ctxInfo.entries).size;
     const estH = (C_PAD_TOP + C_HEADER_H + groups * (C_CELL_H + C_ROW_PAD_Y * 2) + C_PAD_BOTTOM) * scale;
     warnEl.textContent = estH > MAX_CANVAS_H
       ? `注意：單張高度約 ${estH}px，超過瀏覽器安全上限，建議改用「1×」或「自動分頁」。`
@@ -1259,42 +1947,80 @@ document.getElementById("btnOpenExport").addEventListener("click", () => {
   updateExportEstimate();
   document.getElementById("exportModal").classList.add("open");
 });
-["expLayout", "expScope", "expScale"].forEach((id) => { document.getElementById(id).addEventListener("change", updateExportEstimate); });
+["expLayout", "expScope", "expOwnedTargetMode", "expScale"].forEach((id) => { document.getElementById(id).addEventListener("change", updateExportEstimate); });
 document.getElementById("btnExpCancel").addEventListener("click", () => { document.getElementById("exportModal").classList.remove("open"); });
 document.getElementById("exportModal").addEventListener("click", (e) => { if (e.target.id === "exportModal") document.getElementById("exportModal").classList.remove("open"); });
+
+async function appendSingleGroupJobs(jobs, entries, layout, opts, groupKind, groupLabel, fileTag) {
+  if (!entries.length) return;
+  if (layout === "split6" || layout === "split10") {
+    const cols = layout === "split6" ? 6 : 10;
+    const chunkSize = layout === "split6" ? 30 : 50;
+    const totalPages = Math.ceil(entries.length / chunkSize);
+    for (let p = 0; p < totalPages; p++) {
+      const chunk = entries.slice(p * chunkSize, (p + 1) * chunkSize);
+      const pageLabel = totalPages > 1 ? `${p + 1}/${totalPages}` : "";
+      const titleLabel = groupLabel ? (pageLabel ? `${groupLabel} ${pageLabel}` : groupLabel) : pageLabel;
+      const suffix = totalPages > 1 ? `_${p + 1}of${totalPages}` : (groupLabel ? "" : `_${cols}欄`);
+      jobs.push({
+        canvas: await buildGridCanvas(chunk, titleLabel, cols, opts, groupKind),
+        name: `${SITE_TITLE}${fileTag}${suffix}.png`,
+      });
+    }
+  } else if (layout === "by_version") {
+    jobs.push({
+      canvas: await buildByVersionCanvas(entries, opts, groupLabel, groupKind),
+      name: `${SITE_TITLE}${fileTag}_版本分列.png`,
+    });
+  } else {
+    const cols = Number(layout.replace("grid", ""));
+    jobs.push({
+      canvas: await buildGridCanvas(entries, groupLabel, cols, opts, groupKind),
+      name: `${SITE_TITLE}${fileTag}_${cols}欄.png`,
+    });
+  }
+}
 
 document.getElementById("btnExpGo").addEventListener("click", async () => {
   const btn = document.getElementById("btnExpGo");
   const statusEl = document.getElementById("expStatus");
   const layout = document.getElementById("expLayout").value;
-  const scope = document.getElementById("expScope").value;
+  const ctxInfo = getExportContext();
   const opts = {
     scale: Number(document.getElementById("expScale").value),
     dimUnowned: document.getElementById("expDimUnowned").checked,
     showBadges: document.getElementById("expShowBadges").checked,
     showNotes: document.getElementById("expShowNotes").checked,
   };
-  const entries = scope === "all" ? (reverse ? [...ITEMS].reverse() : [...ITEMS]) : getFilteredItems();
-  if (!entries.length) { statusEl.textContent = "目前沒有可匯出的角色。"; return; }
+  if (!ctxInfo.entries.length) { statusEl.textContent = "目前沒有可匯出的角色。"; return; }
 
   btn.disabled = true; statusEl.textContent = "生成 PNG 中…";
   try {
     const jobs = [];
-    if (layout === "split6" || layout === "split10") {
-      const cols = layout === "split6" ? 6 : 10;
-      const chunkSize = layout === "split6" ? 30 : 50;
-      const totalPages = Math.ceil(entries.length / chunkSize);
-      for (let p = 0; p < totalPages; p++) {
-        const chunk = entries.slice(p * chunkSize, (p + 1) * chunkSize);
-        const label = totalPages > 1 ? `${p + 1}/${totalPages}` : "";
-        const suffix = totalPages > 1 ? `_${p + 1}of${totalPages}` : `_${cols}欄`;
-        jobs.push({ canvas: await buildGridCanvas(chunk, label, cols, opts), name: `${SITE_TITLE}${suffix}.png` });
+    if (ctxInfo.isOwnedTarget && ctxInfo.splitMode === "separate_files") {
+      const sections = buildOwnedTargetSections(ctxInfo.entries);
+      for (const sec of sections) {
+        await appendSingleGroupJobs(jobs, sec.entries, layout, opts, sec.kind, sec.label, sec.fileTag);
       }
-    } else if (layout === "by_version") {
-      jobs.push({ canvas: await buildByVersionCanvas(entries, opts), name: `${SITE_TITLE}_版本分列.png` });
+    } else if (ctxInfo.isOwnedTarget && ctxInfo.splitMode === "same_image") {
+      const sections = buildOwnedTargetSections(ctxInfo.entries);
+      if (sections.length === 1) {
+        const only = sections[0];
+        await appendSingleGroupJobs(jobs, only.entries, layout, opts, only.kind, only.label, only.fileTag);
+      } else if (layout === "by_version") {
+        jobs.push({
+          canvas: await buildSectionedByVersionCanvas(sections, opts),
+          name: `${SITE_TITLE}_持有與目標_版本分列.png`,
+        });
+      } else {
+        const cols = layoutColsFromId(layout);
+        jobs.push({
+          canvas: await buildSectionedGridCanvas(sections, cols, opts),
+          name: `${SITE_TITLE}_持有與目標_${cols}欄.png`,
+        });
+      }
     } else {
-      const cols = Number(layout.replace("grid", ""));
-      jobs.push({ canvas: await buildGridCanvas(entries, "", cols, opts), name: `${SITE_TITLE}_${cols}欄.png` });
+      await appendSingleGroupJobs(jobs, ctxInfo.entries, layout, opts, ctxInfo.groupKind, ctxInfo.groupLabel, ctxInfo.fileTag);
     }
     for (let i = 0; i < jobs.length; i++) {
       await new Promise((resolve, reject) => {
@@ -1316,6 +2042,16 @@ document.getElementById("btnExpGo").addEventListener("click", async () => {
 initHeaderAndFilters();
 loadInitialData();
 renderGrid();
+
+const stickyToolbarEl = document.getElementById("stickyToolbar");
+function updateStickyToolbarState() {
+  if (!stickyToolbarEl) return;
+  const stuck = window.scrollY > 0 && stickyToolbarEl.getBoundingClientRect().top <= 1;
+  stickyToolbarEl.classList.toggle("is-stuck", stuck);
+}
+window.addEventListener("scroll", updateStickyToolbarState, { passive: true });
+window.addEventListener("resize", updateStickyToolbarState, { passive: true });
+updateStickyToolbarState();
 </script>
 </body>
 </html>

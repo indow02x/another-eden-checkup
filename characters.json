@@ -8,6 +8,7 @@
     "date": "2017/04/12",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "地"
     ],
@@ -28,6 +29,7 @@
     "date": "2017/04/12",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "無"
     ],
@@ -48,6 +50,7 @@
     "date": "2017/04/12",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "水"
     ],
@@ -68,6 +71,7 @@
     "date": "2017/04/12",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "地"
     ],
@@ -87,6 +91,7 @@
     "date": "2017/04/12",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "風"
     ],
@@ -106,6 +111,7 @@
     "date": "2017/05/10",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "水"
     ],
@@ -125,6 +131,7 @@
     "date": "2017/05/24",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "水"
     ],
@@ -144,6 +151,7 @@
     "date": "2017/06/15",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "風"
     ],
@@ -164,6 +172,7 @@
     "date": "2017/07/04",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "無"
     ],
@@ -184,6 +193,7 @@
     "date": "2017/07/20",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "地"
     ],
@@ -191,7 +201,7 @@
     "roles": [
       "輸出"
     ],
-    "hasSa": false,
+    "hasSa": true,
     "file": "c_0012.png"
   },
   {
@@ -203,6 +213,7 @@
     "date": "2017/08/08",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "火"
     ],
@@ -222,6 +233,7 @@
     "date": "2017/09/14",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "水"
     ],
@@ -242,6 +254,7 @@
     "date": "2017/10/05",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "火"
     ],
@@ -261,6 +274,7 @@
     "date": "2017/10/20",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "水"
     ],
@@ -280,6 +294,7 @@
     "date": "2017/11/15",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "地"
     ],
@@ -300,6 +315,7 @@
     "date": "2017/11/24",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "風"
     ],
@@ -319,6 +335,7 @@
     "date": "2017/12/12",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "地"
     ],
@@ -338,6 +355,7 @@
     "date": "2017/12/22",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "風"
     ],
@@ -357,6 +375,7 @@
     "date": "2017/12/31",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "水"
     ],
@@ -376,6 +395,7 @@
     "date": "2018/01/29",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "風"
     ],
@@ -396,6 +416,7 @@
     "date": "2018/02/20",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "火"
     ],
@@ -415,6 +436,7 @@
     "date": "2018/03/15",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "風"
     ],
@@ -434,6 +456,7 @@
     "date": "2018/03/30",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "風"
     ],
@@ -453,6 +476,7 @@
     "date": "2018/04/06",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "火",
       "無"
@@ -474,6 +498,7 @@
     "date": "2018/04/12",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "地"
     ],
@@ -494,6 +519,7 @@
     "date": "2018/04/27",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "地",
       "無"
@@ -514,6 +540,7 @@
     "date": "2018/05/31",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "風"
     ],
@@ -533,6 +560,7 @@
     "date": "2018/06/28",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "火",
       "無"
@@ -554,6 +582,7 @@
     "date": "2018/07/24",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "水"
     ],
@@ -573,6 +602,7 @@
     "date": "2018/08/14",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "火"
     ],
@@ -593,6 +623,7 @@
     "date": "2018/08/21",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "風"
     ],
@@ -612,6 +643,7 @@
     "date": "2018/09/13",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "水"
     ],
@@ -631,6 +663,7 @@
     "date": "2018/10/25",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "火"
     ],
@@ -650,6 +683,7 @@
     "date": "2018/11/29",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "風"
     ],
@@ -669,6 +703,7 @@
     "date": "2018/12/13",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "水"
     ],
@@ -689,6 +724,7 @@
     "date": "2018/12/25",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "地"
     ],
@@ -709,6 +745,7 @@
     "date": "2018/12/31",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "水"
     ],
@@ -728,6 +765,7 @@
     "date": "2019/01/17",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "火"
     ],
@@ -747,6 +785,7 @@
     "date": "2019/01/30",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "火"
     ],
@@ -767,6 +806,7 @@
     "date": "2019/02/14",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "地"
     ],
@@ -786,6 +826,7 @@
     "date": "2019/02/27",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "水"
     ],
@@ -806,6 +847,7 @@
     "date": "2019/03/14",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "火"
     ],
@@ -826,6 +868,7 @@
     "date": "2019/03/28",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "地"
     ],
@@ -845,6 +888,7 @@
     "date": "2019/04/12",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "無"
     ],
@@ -864,6 +908,7 @@
     "date": "2019/04/12",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "水"
     ],
@@ -883,6 +928,7 @@
     "date": "2019/04/30",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "風"
     ],
@@ -902,6 +948,7 @@
     "date": "2019/05/17",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "風"
     ],
@@ -922,6 +969,7 @@
     "date": "2019/05/30",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "水"
     ],
@@ -941,6 +989,7 @@
     "date": "2019/06/13",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "水"
     ],
@@ -960,6 +1009,7 @@
     "date": "2019/07/01",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "風"
     ],
@@ -979,6 +1029,7 @@
     "date": "2019/07/22",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "風"
     ],
@@ -998,6 +1049,7 @@
     "date": "2019/08/08",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "水"
     ],
@@ -1017,6 +1069,7 @@
     "date": "2019/08/21",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "地"
     ],
@@ -1036,6 +1089,7 @@
     "date": "2019/09/06",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "火"
     ],
@@ -1056,6 +1110,7 @@
     "date": "2019/09/18",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "地"
     ],
@@ -1075,6 +1130,7 @@
     "date": "2019/10/01",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "風"
     ],
@@ -1094,6 +1150,7 @@
     "date": "2019/10/31",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "地"
     ],
@@ -1106,25 +1163,6 @@
     "file": "c_0073.png"
   },
   {
-    "id": 74,
-    "name": "碧薇特",
-    "zhName": "碧薇特",
-    "jpName": "ビヴェット",
-    "ver": "2.2.22",
-    "date": "2019/11/08",
-    "style": "NS",
-    "obtain": "夢見",
-    "elements": [
-      "火"
-    ],
-    "weapon": "杖",
-    "roles": [
-      "輸出"
-    ],
-    "hasSa": false,
-    "file": "c_0074.png"
-  },
-  {
     "id": 75,
     "name": "提拉米蘇",
     "zhName": "提拉米蘇",
@@ -1133,6 +1171,7 @@
     "date": "2019/11/15",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "地"
     ],
@@ -1153,6 +1192,7 @@
     "date": "2019/11/29",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "火"
     ],
@@ -1172,6 +1212,7 @@
     "date": "2019/12/12",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "地"
     ],
@@ -1191,6 +1232,7 @@
     "date": "2019/12/26",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "火"
     ],
@@ -1211,6 +1253,7 @@
     "date": "2019/12/31",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "水"
     ],
@@ -1230,6 +1273,7 @@
     "date": "2020/01/16",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "水"
     ],
@@ -1250,6 +1294,7 @@
     "date": "2020/01/30",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "風"
     ],
@@ -1270,6 +1315,7 @@
     "date": "2020/02/13",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "風"
     ],
@@ -1289,6 +1335,7 @@
     "date": "2020/02/27",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "風"
     ],
@@ -1308,6 +1355,7 @@
     "date": "2020/03/12",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "火"
     ],
@@ -1327,6 +1375,7 @@
     "date": "2020/03/30",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "地"
     ],
@@ -1347,6 +1396,7 @@
     "date": "2020/04/12",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "水"
     ],
@@ -1366,6 +1416,7 @@
     "date": "2020/04/12",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "火",
       "陰"
@@ -1386,6 +1437,7 @@
     "date": "2020/04/29",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "風",
       "雷"
@@ -1406,6 +1458,7 @@
     "date": "2020/05/14",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "風",
       "晶"
@@ -1426,6 +1479,7 @@
     "date": "2020/05/29",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "火"
     ],
@@ -1446,6 +1500,7 @@
     "date": "2020/06/16",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "水"
     ],
@@ -1465,6 +1520,7 @@
     "date": "2020/07/03",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "風"
     ],
@@ -1484,6 +1540,7 @@
     "date": "2020/07/16",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "火"
     ],
@@ -1504,6 +1561,7 @@
     "date": "2020/07/30",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "地"
     ],
@@ -1524,6 +1582,7 @@
     "date": "2020/08/13",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "風"
     ],
@@ -1543,6 +1602,7 @@
     "date": "2020/08/27",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "火"
     ],
@@ -1562,6 +1622,7 @@
     "date": "2020/09/10",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "風"
     ],
@@ -1581,6 +1642,7 @@
     "date": "2020/09/24",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "火"
     ],
@@ -1600,6 +1662,7 @@
     "date": "2020/10/15",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "地",
       "陰"
@@ -1620,6 +1683,7 @@
     "date": "2020/10/29",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "水"
     ],
@@ -1639,6 +1703,7 @@
     "date": "2020/11/10",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "火"
     ],
@@ -1659,6 +1724,7 @@
     "date": "2020/11/20",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "火"
     ],
@@ -1679,6 +1745,7 @@
     "date": "2020/12/03",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "水",
       "晶"
@@ -1700,6 +1767,7 @@
     "date": "2020/12/17",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "風"
     ],
@@ -1720,6 +1788,7 @@
     "date": "2020/12/31",
     "style": "ES",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "水",
       "雷"
@@ -1741,6 +1810,7 @@
     "date": "2021/01/14",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "水"
     ],
@@ -1760,6 +1830,7 @@
     "date": "2021/01/28",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "地"
     ],
@@ -1779,6 +1850,7 @@
     "date": "2021/02/09",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "風",
       "晶"
@@ -1800,6 +1872,7 @@
     "date": "2021/02/25",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "風"
     ],
@@ -1819,6 +1892,7 @@
     "date": "2021/03/11",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "火",
       "陰"
@@ -1831,26 +1905,6 @@
     "file": "c_0123.png"
   },
   {
-    "id": 125,
-    "name": "普萊",
-    "zhName": "普萊",
-    "jpName": "プライ",
-    "ver": "2.8.50",
-    "date": "2021/03/25",
-    "style": "NS",
-    "obtain": "夢見",
-    "elements": [
-      "火"
-    ],
-    "weapon": "槌",
-    "roles": [
-      "補師",
-      "坦克"
-    ],
-    "hasSa": false,
-    "file": "c_0125.png"
-  },
-  {
     "id": 126,
     "name": "AS燕",
     "zhName": "AS燕",
@@ -1859,6 +1913,7 @@
     "date": "2021/03/25",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "地"
     ],
@@ -1878,6 +1933,7 @@
     "date": "2021/04/14",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "地"
     ],
@@ -1898,6 +1954,7 @@
     "date": "2021/04/14",
     "style": "ES",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "風"
     ],
@@ -1917,6 +1974,7 @@
     "date": "2021/04/27",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "風"
     ],
@@ -1936,6 +1994,7 @@
     "date": "2021/05/13",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "地"
     ],
@@ -1947,25 +2006,6 @@
     "file": "c_0131.png"
   },
   {
-    "id": 132,
-    "name": "玫",
-    "zhName": "玫",
-    "jpName": "メイ",
-    "ver": "2.9.50",
-    "date": "2021/06/10",
-    "style": "NS",
-    "obtain": "夢見",
-    "elements": [
-      "地"
-    ],
-    "weapon": "槌",
-    "roles": [
-      "輸出"
-    ],
-    "hasSa": false,
-    "file": "c_0132.png"
-  },
-  {
     "id": 133,
     "name": "AS維克多",
     "zhName": "AS維克多",
@@ -1974,6 +2014,7 @@
     "date": "2021/06/10",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "風",
       "雷"
@@ -1994,6 +2035,7 @@
     "date": "2021/06/24",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "地"
     ],
@@ -2014,6 +2056,7 @@
     "date": "2021/07/16",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "火"
     ],
@@ -2033,6 +2076,7 @@
     "date": "2021/07/29",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "火"
     ],
@@ -2052,6 +2096,7 @@
     "date": "2021/08/19",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "風"
     ],
@@ -2071,6 +2116,7 @@
     "date": "2021/08/30",
     "style": "ES",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "水",
       "晶"
@@ -2091,6 +2137,7 @@
     "date": "2021/09/15",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "水"
     ],
@@ -2111,6 +2158,7 @@
     "date": "2021/09/30",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "地"
     ],
@@ -2130,6 +2178,7 @@
     "date": "2021/10/14",
     "style": "ES",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "火",
       "陰"
@@ -2151,6 +2200,7 @@
     "date": "2021/10/28",
     "style": "AC",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "地",
       "陰"
@@ -2171,6 +2221,7 @@
     "date": "2021/11/16",
     "style": "AC",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "火",
       "晶"
@@ -2191,6 +2242,7 @@
     "date": "2021/11/30",
     "style": "AC",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "風"
     ],
@@ -2210,6 +2262,7 @@
     "date": "2021/12/09",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "風",
       "晶"
@@ -2231,6 +2284,7 @@
     "date": "2021/12/24",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "水"
     ],
@@ -2250,6 +2304,7 @@
     "date": "2021/12/31",
     "style": "AC",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "地"
     ],
@@ -2269,6 +2324,7 @@
     "date": "2022/01/14",
     "style": "AC",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "水",
       "雷"
@@ -2290,6 +2346,7 @@
     "date": "2022/01/28",
     "style": "ES",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "火"
     ],
@@ -2309,6 +2366,7 @@
     "date": "2022/02/10",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "水",
       "晶"
@@ -2321,25 +2379,6 @@
     "file": "c_0157.png"
   },
   {
-    "id": 158,
-    "name": "賽溫",
-    "zhName": "賽溫",
-    "jpName": "セヴェン",
-    "ver": "2.12.20",
-    "date": "2022/02/22",
-    "style": "NS",
-    "obtain": "夢見",
-    "elements": [
-      "風"
-    ],
-    "weapon": "杖",
-    "roles": [
-      "輸出"
-    ],
-    "hasSa": false,
-    "file": "c_0158.png"
-  },
-  {
     "id": 159,
     "name": "AS乙葉",
     "zhName": "AS乙葉",
@@ -2348,6 +2387,7 @@
     "date": "2022/02/22",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "地"
     ],
@@ -2367,6 +2407,7 @@
     "date": "2022/03/18",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "地",
       "陰"
@@ -2387,6 +2428,7 @@
     "date": "2022/03/30",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "水"
     ],
@@ -2406,6 +2448,7 @@
     "date": "2022/04/12",
     "style": "ES",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "地",
       "雷"
@@ -2426,6 +2469,7 @@
     "date": "2022/04/12",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "火",
       "雷"
@@ -2447,6 +2491,7 @@
     "date": "2022/04/27",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "火"
     ],
@@ -2467,6 +2512,7 @@
     "date": "2022/05/12",
     "style": "AC",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "火"
     ],
@@ -2487,6 +2533,7 @@
     "date": "2022/05/26",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "風"
     ],
@@ -2506,6 +2553,7 @@
     "date": "2022/06/09",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "晶"
     ],
@@ -2525,6 +2573,7 @@
     "date": "2022/06/23",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "水"
     ],
@@ -2544,6 +2593,7 @@
     "date": "2022/07/07",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "水"
     ],
@@ -2563,6 +2613,7 @@
     "date": "2022/07/28",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "風"
     ],
@@ -2583,6 +2634,7 @@
     "date": "2022/08/09",
     "style": "ES",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "地"
     ],
@@ -2602,6 +2654,7 @@
     "date": "2022/08/25",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "風"
     ],
@@ -2621,6 +2674,7 @@
     "date": "2022/09/08",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "風"
     ],
@@ -2640,6 +2694,7 @@
     "date": "2022/09/21",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "地"
     ],
@@ -2659,6 +2714,7 @@
     "date": "2022/10/06",
     "style": "AC",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "火"
     ],
@@ -2679,6 +2735,7 @@
     "date": "2022/11/01",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "火"
     ],
@@ -2698,6 +2755,7 @@
     "date": "2022/11/11",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "水"
     ],
@@ -2718,6 +2776,7 @@
     "date": "2022/11/24",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "風"
     ],
@@ -2737,6 +2796,7 @@
     "date": "2022/12/06",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "風"
     ],
@@ -2757,6 +2817,7 @@
     "date": "2022/12/20",
     "style": "AC",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "水"
     ],
@@ -2777,6 +2838,7 @@
     "date": "2022/12/30",
     "style": "ES",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "晶"
     ],
@@ -2797,6 +2859,7 @@
     "date": "2023/01/12",
     "style": "AC",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "火"
     ],
@@ -2817,6 +2880,7 @@
     "date": "2023/01/26",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "水"
     ],
@@ -2836,6 +2900,7 @@
     "date": "2023/02/09",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "火",
       "陰"
@@ -2856,6 +2921,7 @@
     "date": "2023/02/28",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "陰"
     ],
@@ -2875,6 +2941,7 @@
     "date": "2023/03/16",
     "style": "AC",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "地"
     ],
@@ -2894,6 +2961,7 @@
     "date": "2023/03/30",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "火"
     ],
@@ -2915,6 +2983,7 @@
     "date": "2023/04/12",
     "style": "ES",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "水",
       "陰"
@@ -2936,6 +3005,7 @@
     "date": "2023/04/12",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "風"
     ],
@@ -2955,6 +3025,7 @@
     "date": "2023/04/27",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "火"
     ],
@@ -2975,6 +3046,7 @@
     "date": "2023/05/11",
     "style": "AC",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "水"
     ],
@@ -2995,6 +3067,7 @@
     "date": "2023/05/25",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "地"
     ],
@@ -3007,26 +3080,6 @@
     "file": "c_0205.png"
   },
   {
-    "id": 206,
-    "name": "貝內迪特",
-    "zhName": "貝內迪特",
-    "jpName": "ベネディト",
-    "ver": "3.2.0",
-    "date": "2023/06/08",
-    "style": "NS",
-    "obtain": "夢見",
-    "elements": [
-      "風",
-      "無"
-    ],
-    "weapon": "斧",
-    "roles": [
-      "輸出"
-    ],
-    "hasSa": false,
-    "file": "c_0206.png"
-  },
-  {
     "id": 207,
     "name": "艾爾席兒",
     "zhName": "艾爾席兒",
@@ -3035,6 +3088,7 @@
     "date": "2023/06/08",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "水"
     ],
@@ -3054,6 +3108,7 @@
     "date": "2023/06/22",
     "style": "ES",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "水"
     ],
@@ -3073,6 +3128,7 @@
     "date": "2023/07/06",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "風"
     ],
@@ -3093,6 +3149,7 @@
     "date": "2023/07/20",
     "style": "AC",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "水"
     ],
@@ -3113,6 +3170,7 @@
     "date": "2023/08/03",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "火"
     ],
@@ -3133,6 +3191,7 @@
     "date": "2023/08/24",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "雷"
     ],
@@ -3153,6 +3212,7 @@
     "date": "2023/09/07",
     "style": "AC",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "地"
     ],
@@ -3173,6 +3233,7 @@
     "date": "2023/09/21",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "火",
       "雷"
@@ -3194,6 +3255,7 @@
     "date": "2023/10/05",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "火"
     ],
@@ -3214,6 +3276,7 @@
     "date": "2023/10/26",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "地"
     ],
@@ -3233,6 +3296,7 @@
     "date": "2023/11/09",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "雷"
     ],
@@ -3252,6 +3316,7 @@
     "date": "2023/12/07",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "水",
       "陰"
@@ -3273,6 +3338,7 @@
     "date": "2023/12/21",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "晶"
     ],
@@ -3295,6 +3361,7 @@
     "date": "2023/12/31",
     "style": "ES",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "晶"
     ],
@@ -3315,6 +3382,7 @@
     "date": "2024/01/11",
     "style": "AC",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "地"
     ],
@@ -3335,6 +3403,7 @@
     "date": "2024/01/26",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "風"
     ],
@@ -3354,6 +3423,7 @@
     "date": "2024/02/08",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "火"
     ],
@@ -3374,6 +3444,7 @@
     "date": "2024/02/22",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "水",
       "晶"
@@ -3395,6 +3466,7 @@
     "date": "2024/03/08",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "地"
     ],
@@ -3415,6 +3487,7 @@
     "date": "2024/03/21",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "地"
     ],
@@ -3434,6 +3507,7 @@
     "date": "2024/04/12",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "無"
     ],
@@ -3454,6 +3528,7 @@
     "date": "2024/04/12",
     "style": "ES",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "火"
     ],
@@ -3475,6 +3550,7 @@
     "date": "2024/04/25",
     "style": "AC",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "地",
       "雷"
@@ -3495,6 +3571,7 @@
     "date": "2024/05/09",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "陰"
     ],
@@ -3515,6 +3592,7 @@
     "date": "2024/05/23",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "水"
     ],
@@ -3535,6 +3613,7 @@
     "date": "2024/06/06",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "水",
       "晶"
@@ -3556,6 +3635,7 @@
     "date": "2024/06/20",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "火"
     ],
@@ -3575,6 +3655,7 @@
     "date": "2024/07/04",
     "style": "AC",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "火"
     ],
@@ -3595,6 +3676,7 @@
     "date": "2024/07/25",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "雷"
     ],
@@ -3615,6 +3697,7 @@
     "date": "2024/08/08",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "地",
       "無"
@@ -3635,6 +3718,7 @@
     "date": "2024/08/22",
     "style": "AC",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "風",
       "陰"
@@ -3656,6 +3740,7 @@
     "date": "2024/09/04",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "火"
     ],
@@ -3675,6 +3760,7 @@
     "date": "2024/09/19",
     "style": "ES",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "風"
     ],
@@ -3695,6 +3781,7 @@
     "date": "2024/10/10",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "風"
     ],
@@ -3714,6 +3801,7 @@
     "date": "2024/10/24",
     "style": "AC",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "風"
     ],
@@ -3734,6 +3822,7 @@
     "date": "2024/11/07",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "火"
     ],
@@ -3754,6 +3843,7 @@
     "date": "2024/11/20",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "雷"
     ],
@@ -3773,6 +3863,7 @@
     "date": "2024/12/05",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "地"
     ],
@@ -3792,6 +3883,7 @@
     "date": "2024/12/19",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "水"
     ],
@@ -3811,6 +3903,7 @@
     "date": "2024/12/30",
     "style": "ES",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "風"
     ],
@@ -3830,6 +3923,7 @@
     "date": "2025/01/09",
     "style": "AC",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "地"
     ],
@@ -3849,6 +3943,7 @@
     "date": "2025/01/23",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "陰"
     ],
@@ -3869,6 +3964,7 @@
     "date": "2025/02/06",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "無"
     ],
@@ -3889,6 +3985,7 @@
     "date": "2025/02/06",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "無"
     ],
@@ -3909,6 +4006,7 @@
     "date": "2025/02/20",
     "style": "AC",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "水"
     ],
@@ -3928,6 +4026,7 @@
     "date": "2025/03/06",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "地"
     ],
@@ -3947,6 +4046,7 @@
     "date": "2025/03/19",
     "style": "ASAC",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "火"
     ],
@@ -3966,6 +4066,7 @@
     "date": "2025/04/12",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "晶"
     ],
@@ -3985,6 +4086,7 @@
     "date": "2025/04/12",
     "style": "ES",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "雷"
     ],
@@ -4004,6 +4106,7 @@
     "date": "2025/04/24",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "雷"
     ],
@@ -4024,6 +4127,7 @@
     "date": "2025/05/08",
     "style": "ASAC",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "火",
       "晶"
@@ -4045,6 +4149,7 @@
     "date": "2025/05/22",
     "style": "AC",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "地"
     ],
@@ -4065,6 +4170,7 @@
     "date": "2025/06/05",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "火"
     ],
@@ -4085,6 +4191,7 @@
     "date": "2025/06/19",
     "style": "ASAC",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "風"
     ],
@@ -4093,7 +4200,7 @@
       "輸出",
       "輔助"
     ],
-    "hasSa": false,
+    "hasSa": true,
     "file": "c_0278.png"
   },
   {
@@ -4105,6 +4212,7 @@
     "date": "2025/07/10",
     "style": "AC",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "地"
     ],
@@ -4125,6 +4233,7 @@
     "date": "2025/07/24",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "地"
     ],
@@ -4144,6 +4253,7 @@
     "date": "2025/08/07",
     "style": "ASAC",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "地",
       "陰"
@@ -4164,6 +4274,7 @@
     "date": "2025/08/21",
     "style": "ES",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "水"
     ],
@@ -4184,6 +4295,7 @@
     "date": "2025/09/04",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "陰"
     ],
@@ -4204,6 +4316,7 @@
     "date": "2025/09/18",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "晶"
     ],
@@ -4223,6 +4336,7 @@
     "date": "2025/10/02",
     "style": "ASAC",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "水"
     ],
@@ -4243,6 +4357,7 @@
     "date": "2025/10/16",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "晶"
     ],
@@ -4262,6 +4377,7 @@
     "date": "2025/11/06",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "陰"
     ],
@@ -4282,6 +4398,7 @@
     "date": "2025/11/20",
     "style": "ASAC",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "水",
       "雷"
@@ -4303,6 +4420,7 @@
     "date": "2025/12/04",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "水"
     ],
@@ -4322,6 +4440,7 @@
     "date": "2025/12/18",
     "style": "ASAC",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "地"
     ],
@@ -4341,6 +4460,7 @@
     "date": "2025/12/30",
     "style": "ES",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "火"
     ],
@@ -4361,6 +4481,7 @@
     "date": "2026/01/08",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "地"
     ],
@@ -4380,6 +4501,7 @@
     "date": "2026/01/22",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "火"
     ],
@@ -4399,6 +4521,7 @@
     "date": "2026/02/05",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "火",
       "風"
@@ -4419,6 +4542,7 @@
     "date": "2026/02/19",
     "style": "AC",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "雷"
     ],
@@ -4439,6 +4563,7 @@
     "date": "2026/03/05",
     "style": "ASAC",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "地"
     ],
@@ -4458,6 +4583,7 @@
     "date": "2026/03/19",
     "style": "AC",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "陰"
     ],
@@ -4477,6 +4603,7 @@
     "date": "2026/04/12",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "晶"
     ],
@@ -4497,6 +4624,7 @@
     "date": "2026/04/12",
     "style": "ES",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "水"
     ],
@@ -4517,6 +4645,7 @@
     "date": "2026/04/23",
     "style": "ASAC",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "火"
     ],
@@ -4537,6 +4666,7 @@
     "date": "2026/05/07",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "地"
     ],
@@ -4557,6 +4687,7 @@
     "date": "2026/05/21",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "風"
     ],
@@ -4576,6 +4707,7 @@
     "date": "2026/06/04",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "晶"
     ],
@@ -4595,6 +4727,7 @@
     "date": "2026/06/18",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "無"
     ],
@@ -4615,6 +4748,7 @@
     "date": "2026/07/09",
     "style": "ASAC",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "水"
     ],
@@ -4623,7 +4757,7 @@
       "輸出",
       "輔助"
     ],
-    "hasSa": false,
+    "hasSa": true,
     "file": "c_0314.png"
   },
   {
@@ -4635,6 +4769,7 @@
     "date": "2026/07/23",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "陰"
     ],
@@ -4655,6 +4790,7 @@
     "date": "2026/08/06",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "地"
     ],
@@ -4674,6 +4810,7 @@
     "date": "2026/08/20",
     "style": "AC",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "火",
       "水",
@@ -4696,6 +4833,7 @@
     "date": "2026/09/03",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "陰"
     ],
@@ -4715,6 +4853,7 @@
     "date": "2026/09/14",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "水",
       "晶"
@@ -4736,6 +4875,7 @@
     "date": "2026/09/17",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": true,
     "elements": [
       "地"
     ],
@@ -4755,6 +4895,7 @@
     "date": "2026/10/08",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "風"
     ],
@@ -4775,6 +4916,7 @@
     "date": "2026/10/22",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "陰"
     ],
@@ -4794,6 +4936,7 @@
     "date": "2026/11/05",
     "style": "ASAC",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "火"
     ],
@@ -4814,6 +4957,7 @@
     "date": "2026/11/19",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "水"
     ],
@@ -4834,6 +4978,7 @@
     "date": "2026/12/03",
     "style": "NS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "火"
     ],
@@ -4853,6 +4998,7 @@
     "date": "2026/12/17",
     "style": "AS",
     "obtain": "夢見",
+    "isBonus": false,
     "elements": [
       "火"
     ],
@@ -4863,5 +5009,26 @@
     ],
     "hasSa": true,
     "file": "c_0329.png"
+  },
+  {
+    "id": 330,
+    "name": "ES奧爾蕾雅",
+    "zhName": "ES奧爾蕾雅",
+    "jpName": "オルレイア(ES)",
+    "ver": "3.18.11",
+    "date": "2026/12/27",
+    "style": "ES",
+    "obtain": "夢見",
+    "isBonus": false,
+    "elements": [
+      "無"
+    ],
+    "weapon": "斧",
+    "roles": [
+      "輸出",
+      "輔助"
+    ],
+    "hasSa": true,
+    "file": "c_0330.png"
   }
 ]
