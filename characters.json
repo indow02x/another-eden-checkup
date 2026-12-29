@@ -349,25 +349,6 @@
     "file": "c_0023.png"
   },
   {
-    "id": 24,
-    "name": "米悠",
-    "zhName": "米悠",
-    "jpName": "ミーユ",
-    "ver": "1.5.5",
-    "date": "2017/12/22",
-    "style": "NS",
-    "obtain": "夢見",
-    "elements": [
-      "火"
-    ],
-    "weapon": "劍",
-    "roles": [
-      "輸出"
-    ],
-    "hasSa": false,
-    "file": "c_0024.png"
-  },
-  {
     "id": 25,
     "name": "AS麥提",
     "zhName": "AS麥提",
@@ -462,25 +443,6 @@
     ],
     "hasSa": false,
     "file": "c_0030.png"
-  },
-  {
-    "id": 31,
-    "name": "西雅爾",
-    "zhName": "西雅爾",
-    "jpName": "シエル",
-    "ver": "1.6.8",
-    "date": "2018/03/30",
-    "style": "NS",
-    "obtain": "夢見",
-    "elements": [
-      "地"
-    ],
-    "weapon": "弓",
-    "roles": [
-      "輔助"
-    ],
-    "hasSa": false,
-    "file": "c_0031.png"
   },
   {
     "id": 32,
